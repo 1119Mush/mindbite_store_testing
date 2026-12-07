@@ -384,6 +384,59 @@ body[data-page="zen"] #scene{ opacity:1; }
 .capture-row{ display:flex; gap:var(--sp-2); margin-bottom:var(--sp-4); }
 .filters{ display:flex; gap:var(--sp-2); margin-bottom:var(--sp-4); flex-wrap:wrap; }
 
+.capture-presets{
+  display:flex; gap:var(--sp-2); flex-wrap:wrap; align-items:center;
+  margin-bottom:var(--sp-3);
+}
+.preset-meta{
+  display:inline-flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap;
+  font-size:var(--fs-xs); color:var(--c-ink-2);
+}
+.preset-meta select,
+.preset-meta input[type="number"]{
+  background:var(--c-surface); border:1px solid var(--c-line);
+  border-radius:var(--r-s); padding:4px 8px; font-size:var(--fs-xs);
+  color:var(--c-ink); min-height:32px;
+}
+.preset-meta input[type="number"]{ width:60px; font-family:var(--font-num); }
+
+.triage-toggle-row{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
+  flex-wrap:wrap; margin-bottom:var(--sp-3);
+}
+.triage-card{
+  background:var(--c-surface);
+  border-radius:var(--r-l);
+  box-shadow:var(--sh-1);
+  padding:var(--sp-4) var(--sp-5);
+  margin-bottom:var(--sp-4);
+  border-left:4px solid var(--c-warn);
+}
+.triage-head{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2);
+  flex-wrap:wrap; margin-bottom:var(--sp-2);
+}
+.triage-title{ font-size:var(--fs-m); font-weight:600; }
+.triage-checks{ display:grid; gap:var(--sp-2); margin:var(--sp-3) 0; }
+.triage-check{
+  display:flex; align-items:flex-start; gap:var(--sp-2);
+  font-size:var(--fs-s); color:var(--c-ink); cursor:pointer;
+  padding:4px 0;
+}
+.triage-check input{
+  width:18px; height:18px; margin-top:3px; flex:0 0 auto;
+  accent-color:var(--c-primary-dk);
+}
+.triage-verdict{
+  padding:var(--sp-3);
+  border-radius:var(--r-m);
+  background:var(--c-bg);
+  font-size:var(--fs-s);
+  margin-bottom:var(--sp-3);
+}
+.triage-verdict strong{ color:var(--c-ink); }
+.triage-actions{ display:flex; gap:var(--sp-2); flex-wrap:wrap; }
+
 .task-list{ display:grid; gap:var(--sp-2); }
 .task{
   display:flex; gap:var(--sp-3); align-items:flex-start;
@@ -1677,6 +1730,9 @@ function findTask(id) {
 function renderTodo(root) {
   document.body.dataset.page = 'todo';
   let filter = 'all';
+  let draftPriority = 'mid';
+  let draftEstimate = 25;
+  let triageOpen = false;
 
   root.innerHTML = `
     ${topbar('todo')}
@@ -1690,11 +1746,67 @@ function renderTodo(root) {
         <button class="btn btn-primary" id="addBtn" type="button">記低</button>
       </div>
 
-      <div class="filters" role="group" aria-label="篩選">
-        <button class="chip is-active" type="button" data-filter="all">全部</button>
-        <button class="chip" type="button" data-filter="open">未完成</button>
-        <button class="chip" type="button" data-filter="done">已完成</button>
+      <div class="capture-presets" aria-label="快速預設與草稿設定">
+        <button class="chip" type="button" data-preset="urgent">急件 15分</button>
+        <button class="chip is-active" type="button" data-preset="normal">日常 25分</button>
+        <button class="chip" type="button" data-preset="later">有空先做 40分</button>
+        <span class="preset-meta">
+          <label>優先級
+            <select id="draftPrio" aria-label="下一筆任務優先級">
+              <option value="high">高</option>
+              <option value="mid" selected>中</option>
+              <option value="low">低</option>
+            </select>
+          </label>
+          <label>
+            <input id="draftEst" type="number" min="0" step="5" value="25" aria-label="下一筆任務預估分鐘"> 分鐘
+          </label>
+        </span>
       </div>
+
+      <div class="triage-toggle-row">
+        <div class="filters" role="group" aria-label="篩選" style="margin-bottom:0">
+          <button class="chip is-active" type="button" data-filter="all">全部</button>
+          <button class="chip" type="button" data-filter="open">未完成</button>
+          <button class="chip" type="button" data-filter="done">已完成</button>
+        </div>
+        <button class="chip" type="button" id="triageToggleBtn" aria-expanded="false" aria-controls="triagePanel">
+          緊急分流小幫手
+        </button>
+      </div>
+
+      <section class="triage-card" id="triagePanel" aria-label="緊急程度判斷小幫手" hidden>
+        <div class="triage-head">
+          <h2 class="triage-title">呢件事算唔算「急件」？</h2>
+          <button class="chip" type="button" id="triageResetBtn">重設勾選</button>
+        </div>
+        <p class="muted">剔中越多項，代表越值得排喺前面；如果其實唔急，放去「中」或「低」就得。</p>
+
+        <div class="triage-checks">
+          <label class="triage-check">
+            <input type="checkbox" class="triage-q" data-weight="2">
+            <span>今日有明確死線、安全／健康／重要約會，或者漏咗會直接出事</span>
+          </label>
+          <label class="triage-check">
+            <input type="checkbox" class="triage-q" data-weight="1">
+            <span>今日唔搞，聽日會變到更難搞或卡住其他人／其他步驟</span>
+          </label>
+          <label class="triage-check">
+            <input type="checkbox" class="triage-q" data-weight="-1">
+            <span>純粹係「想睇吓、執靚少少、順便搞埋」，今日唔做亦唔會出事</span>
+          </label>
+        </div>
+
+        <div class="triage-verdict" id="triageVerdict" aria-live="polite">
+          <strong>建議：</strong>未勾選 — 一般日常事項可設為 <b>中（25 分鐘）</b>，先寫低再排程。
+        </div>
+
+        <div class="triage-actions">
+          <button class="btn btn-primary" type="button" data-apply-triage="high">設為 高（15 分）並寫低</button>
+          <button class="btn btn-ghost" type="button" data-apply-triage="mid">設為 中（25 分）並寫低</button>
+          <button class="btn btn-ghost" type="button" data-apply-triage="low">設為 低（40 分）並寫低</button>
+        </div>
+      </section>
 
       <ul class="task-list" id="taskList"></ul>
 
@@ -1708,6 +1820,42 @@ function renderTodo(root) {
   const list = $('#taskList');
   const empty = $('#emptyState');
   const input = $('#taskInput');
+  const draftPrioEl = $('#draftPrio');
+  const draftEstEl = $('#draftEst');
+  const triagePanel = $('#triagePanel');
+  const triageToggleBtn = $('#triageToggleBtn');
+  const triageVerdict = $('#triageVerdict');
+
+  function syncDraftControls() {
+    draftPrioEl.value = draftPriority;
+    draftEstEl.value = String(draftEstimate);
+    $$('[data-preset]', root).forEach(btn => {
+      const p = btn.dataset.preset;
+      const active =
+        (p === 'urgent' && draftPriority === 'high' && draftEstimate === 15) ||
+        (p === 'normal' && draftPriority === 'mid' && draftEstimate === 25) ||
+        (p === 'later' && draftPriority === 'low' && draftEstimate === 40);
+      btn.classList.toggle('is-active', active);
+    });
+  }
+
+  function updateTriageVerdict() {
+    const checks = $$('.triage-q', triagePanel);
+    const anyChecked = checks.some(c => c.checked);
+    const score = checks.reduce((sum, c) => sum + (c.checked ? Number(c.dataset.weight || 0) : 0), 0);
+
+    if (!anyChecked) {
+      triageVerdict.innerHTML = '<strong>建議：</strong>未勾選 — 一般日常事項可設為 <b>中（25 分鐘）</b>，先寫低再排程。';
+      return;
+    }
+    if (score >= 2) {
+      triageVerdict.innerHTML = '<strong>判斷結果：偏急件（高優先級）</strong> — 建議設為 <b>高（15 分鐘）</b>，拆細第一步就郁手。';
+    } else if (score === 1) {
+      triageVerdict.innerHTML = '<strong>判斷結果：今日重要但可排隊</strong> — 建議設為 <b>中（25 分鐘）</b>，交畀「執貨」按剩餘時間排入去。';
+    } else {
+      triageVerdict.innerHTML = '<strong>判斷結果：唔算急件（可延後）</strong> — 建議設為 <b>低（40 分鐘）</b> 或去「聽日先講」，唔使同急件爭位。';
+    }
+  }
 
   function filtered() {
     if (filter === 'open') return state.tasks.filter(t => !t.done);
@@ -1755,7 +1903,7 @@ function renderTodo(root) {
   function commit() {
     const v = input.value.trim();
     if (!v) return;
-    addTask(v);
+    addTask(v, { priority: draftPriority, estimate: draftEstimate });
     input.value = '';
     input.focus();
     draw();
@@ -1764,6 +1912,69 @@ function renderTodo(root) {
   $('#addBtn').addEventListener('click', commit);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); commit(); }
+  });
+
+  $$('[data-preset]', root).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      if (p === 'urgent') {
+        draftPriority = 'high';
+        draftEstimate = 15;
+      } else if (p === 'normal') {
+        draftPriority = 'mid';
+        draftEstimate = 25;
+      } else if (p === 'later') {
+        draftPriority = 'low';
+        draftEstimate = 40;
+      }
+      syncDraftControls();
+      input.focus();
+    });
+  });
+
+  draftPrioEl.addEventListener('change', () => {
+    draftPriority = draftPrioEl.value;
+    syncDraftControls();
+  });
+
+  draftEstEl.addEventListener('change', () => {
+    draftEstimate = Math.max(0, Number(draftEstEl.value) || 0);
+    syncDraftControls();
+  });
+
+  triageToggleBtn.addEventListener('click', () => {
+    triageOpen = !triageOpen;
+    triagePanel.hidden = !triageOpen;
+    triageToggleBtn.setAttribute('aria-expanded', String(triageOpen));
+    triageToggleBtn.classList.toggle('is-active', triageOpen);
+  });
+
+  $$('.triage-q', triagePanel).forEach(q => {
+    q.addEventListener('change', updateTriageVerdict);
+  });
+
+  $('#triageResetBtn').addEventListener('click', () => {
+    $$('.triage-q', triagePanel).forEach(q => { q.checked = false; });
+    updateTriageVerdict();
+  });
+
+  $$('[data-apply-triage]', triagePanel).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const level = btn.dataset.applyTriage;
+      if (level === 'high') {
+        draftPriority = 'high';
+        draftEstimate = 15;
+      } else if (level === 'mid') {
+        draftPriority = 'mid';
+        draftEstimate = 25;
+      } else {
+        draftPriority = 'low';
+        draftEstimate = 40;
+      }
+      syncDraftControls();
+      input.focus();
+      toast('已套用預設，打低件事再按 Enter 即可');
+    });
   });
 
   $$('.filters .chip').forEach(chip => {
@@ -1860,6 +2071,8 @@ function renderTodo(root) {
     draw();
   });
 
+  syncDraftControls();
+  updateTriageVerdict();
   draw();
 }
 
