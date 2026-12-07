@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="auto" data-motion="normal" data-font="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mindbite・食腦士多</title>
+<meta name="theme-color" content="#7FB6C0">
+<style>
+/* ============================================================
+   tokens.css
+   ============================================================ */
+:root{
+  --c-bg:#E8F1F2; --c-bg-deep:#D6E8EA; --c-surface:#F7FBFB;
+  --c-primary:#7FB6C0; --c-primary-dk:#4F8C99; --c-primary-lt:#C3E0E4;
+  --c-accent:#F0A79C; --c-accent-2:#F4D6A6;
+  --c-wood:#C9A87C; --c-wood-lt:#E6D3B8; --c-paper:#FBF4E8;
+  --c-ink:#24444A; --c-ink-2:#5C7C82; --c-line:#CFE2E5;
+  --c-warn:#D98E6A; --c-ok:#7FA98B;
+
+  --font-sans: system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --font-num: ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+
+  --fs-xs:.75rem; --fs-s:.875rem; --fs-m:1rem;
+  --fs-l:1.25rem; --fs-xl:1.75rem; --fs-2xl:2.5rem;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px;
+  --sp-5:24px; --sp-6:32px; --sp-7:48px;
+
+  --r-s:8px; --r-m:14px; --r-l:22px; --r-full:999px;
+
+  --sh-1:0 1px 2px rgba(36,68,74,.06);
+  --sh-2:0 4px 16px rgba(36,68,74,.08);
+  --sh-3:0 12px 40px rgba(36,68,74,.10);
+}
+
+[data-theme="dark"]{
+  --c-bg:#10262A; --c-bg-deep:#0B1D20; --c-surface:#17343A;
+  --c-primary:#6FA8B3; --c-primary-dk:#8FC5CE; --c-primary-lt:#2B4C52;
+  --c-accent:#D98D82; --c-accent-2:#8A6F4E;
+  --c-wood:#8A6F4E; --c-wood-lt:#4A3B2A; --c-paper:#22383D;
+  --c-ink:#D8ECEE; --c-ink-2:#9DBBC0; --c-line:#2B4C52;
+  --c-warn:#E0A181; --c-ok:#8FC0A0;
+  --sh-1:0 1px 2px rgba(0,0,0,.3);
+  --sh-2:0 4px 16px rgba(0,0,0,.35);
+  --sh-3:0 12px 40px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: dark){
+  [data-theme="auto"]{
+    --c-bg:#10262A; --c-bg-deep:#0B1D20; --c-surface:#17343A;
+    --c-primary:#6FA8B3; --c-primary-dk:#8FC5CE; --c-primary-lt:#2B4C52;
+    --c-accent:#D98D82; --c-accent-2:#8A6F4E;
+    --c-wood:#8A6F4E; --c-wood-lt:#4A3B2A; --c-paper:#22383D;
+    --c-ink:#D8ECEE; --c-ink-2:#9DBBC0; --c-line:#2B4C52;
+    --c-warn:#E0A181; --c-ok:#8FC0A0;
+    --sh-1:0 1px 2px rgba(0,0,0,.3);
+    --sh-2:0 4px 16px rgba(0,0,0,.35);
+    --sh-3:0 12px 40px rgba(0,0,0,.45);
+  }
+}
+
+/* 字級 */
+html{ font-size:100%; }
+html[data-font="large"]{ font-size:110%; }
+
+/* ============================================================
+   base.css
+   ============================================================ */
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:var(--font-sans);
+  font-size:var(--fs-m);
+  line-height:1.7;
+  color:var(--c-ink);
+  background:var(--c-bg);
+  min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  letter-spacing:.02em;
+  overflow-x:hidden;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg, var(--c-bg) 0%, var(--c-bg-deep) 100%);
+}
+h1,h2,h3,p,ul,ol{ margin:0; }
+ul,ol{ list-style:none; padding:0; }
+a{ color:inherit; text-decoration:none; }
+button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer; }
+input,select,textarea{ font:inherit; color:inherit; }
+
+:focus-visible{
+  outline:2px solid var(--c-primary-dk);
+  outline-offset:3px;
+  border-radius:var(--r-s);
+}
+
+.muted{ color:var(--c-ink-2); font-size:var(--fs-s); }
+
+/* ============================================================
+   components.css
+   ============================================================ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
+  min-height:44px; padding:0 var(--sp-5);
+  border-radius:var(--r-full);
+  font-size:var(--fs-s); font-weight:500;
+  transition:transform .2s cubic-bezier(.22,.61,.36,1), background-color .2s ease, box-shadow .2s ease;
+  white-space:nowrap;
+}
+.btn:active{ transform:scale(.98); }
+.btn-primary{
+  background:var(--c-primary-dk); color:#fff; box-shadow:var(--sh-1);
+}
+.btn-primary:hover{ background:var(--c-primary); }
+.btn-ghost{
+  background:transparent; color:var(--c-primary-dk);
+  box-shadow:inset 0 0 0 1px var(--c-line);
+}
+.btn-ghost:hover{ background:var(--c-primary-lt); }
+[data-theme="dark"] .btn-primary{ color:#0B1D20; }
+
+.card{
+  background:var(--c-surface);
+  border-radius:var(--r-l);
+  box-shadow:var(--sh-1);
+  padding:var(--sp-5);
+  margin-bottom:var(--sp-4);
+}
+.card-title{
+  font-size:var(--fs-m); font-weight:600; margin-bottom:var(--sp-3);
+  letter-spacing:.04em;
+}
+
+.input-quick{
+  flex:1 1 auto; min-width:0;
+  min-height:48px; padding:0 var(--sp-4);
+  background:var(--c-surface);
+  border:1px solid var(--c-line);
+  border-radius:var(--r-full);
+  transition:box-shadow .2s ease, border-color .2s ease;
+}
+.input-quick:focus{
+  outline:none;
+  border-color:var(--c-primary);
+  box-shadow:0 0 0 4px rgba(127,182,192,.20);
+}
+
+.chip{
+  display:inline-flex; align-items:center; gap:6px;
+  min-height:36px; padding:0 var(--sp-3);
+  border-radius:var(--r-full);
+  font-size:var(--fs-s);
+  color:var(--c-ink-2);
+  background:transparent;
+  box-shadow:inset 0 0 0 1px var(--c-line);
+  transition:background-color .2s ease, color .2s ease;
+}
+.chip:hover{ background:var(--c-primary-lt); }
+.chip.is-active{
+  background:var(--c-primary); color:#fff;
+  box-shadow:none;
+}
+[data-theme="dark"] .chip.is-active{ color:#0B1D20; }
+
+/* Icon 插槽：尺寸鎖死，換圖不跑版 */
+.icon-slot{
+  display:inline-grid; place-items:center;
+  width:24px; height:24px; flex:0 0 auto;
+}
+.icon-slot > svg,
+.icon-slot > img{ width:100%; height:100%; object-fit:contain; display:block; }
+
+/* IP 插槽 */
+.ip-slot{
+  width:var(--ip-size, 96px);
+  aspect-ratio:1 / 1;
+  display:grid; place-items:center;
+  flex:0 0 auto;
+}
+.ip-placeholder{
+  width:100%; height:100%;
+  border-radius:50% 50% 46% 46% / 52% 52% 48% 48%;
+  background:radial-gradient(circle at 35% 30%, var(--c-primary-lt), var(--c-primary) 70%);
+  position:relative;
+  animation:ip-breathe 4s ease-in-out infinite;
+}
+.ip-placeholder::before,
+.ip-placeholder::after{
+  content:''; position:absolute; top:42%;
+  width:8%; height:8%; border-radius:50%;
+  background:var(--c-ink);
+}
+.ip-placeholder::before{ left:32%; }
+.ip-placeholder::after{ right:32%; }
+@keyframes ip-breathe{
+  0%,100%{ transform:scale(1); }
+  50%{ transform:scale(1.03); }
+}
+
+/* 招牌 */
+.signboard{
+  display:inline-flex; flex-direction:column; align-items:center; gap:2px;
+  padding:var(--sp-3) var(--sp-5);
+  background:var(--c-paper);
+  border-radius:var(--r-m);
+  box-shadow:var(--sh-1), inset 0 0 0 1px var(--c-wood-lt);
+  font-weight:500;
+}
+.sign-cn{ font-size:var(--fs-xl); letter-spacing:.08em; line-height:1.3; }
+.sign-en{ font-size:var(--fs-xs); letter-spacing:.22em; color:var(--c-ink-2); }
+
+/* Topbar */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
+  flex-wrap:wrap;
+  max-width:920px; margin:0 auto;
+  padding:var(--sp-4) var(--sp-4) var(--sp-2);
+}
+.brand{ display:inline-flex; align-items:baseline; gap:var(--sp-2); }
+.brand-cn{ font-size:var(--fs-l); font-weight:600; letter-spacing:.08em; }
+.brand-en{ font-size:var(--fs-xs); letter-spacing:.2em; color:var(--c-ink-2); }
+.topnav{ display:flex; gap:var(--sp-1); overflow-x:auto; }
+.navlink{
+  padding:6px var(--sp-3); border-radius:var(--r-full);
+  font-size:var(--fs-s); color:var(--c-ink-2); white-space:nowrap;
+  transition:background-color .2s ease, color .2s ease;
+}
+.navlink:hover{ background:var(--c-primary-lt); }
+.navlink.is-active{ color:var(--c-primary-dk); background:var(--c-primary-lt); font-weight:500; }
+
+/* 頁面容器 */
+.wrap{
+  max-width:760px; margin:0 auto;
+  padding:var(--sp-3) var(--sp-4) var(--sp-7);
+}
+.page-title{ font-size:var(--fs-xl); font-weight:600; letter-spacing:.04em; }
+.page-sub{ color:var(--c-ink-2); font-size:var(--fs-s); margin-bottom:var(--sp-5); }
+
+/* Toast */
+#toast{
+  position:fixed; left:50%; bottom:32px; transform:translate(-50%, 12px);
+  background:var(--c-ink); color:var(--c-bg);
+  padding:10px 20px; border-radius:var(--r-full);
+  font-size:var(--fs-s); z-index:200;
+  opacity:0; pointer-events:none;
+  transition:opacity .24s ease, transform .24s ease;
+  max-width:calc(100vw - 32px);
+}
+#toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ============================================================
+   治癒頁
+   ============================================================ */
+#scene{
+  position:fixed; inset:0; width:100%; height:100%;
+  z-index:0; pointer-events:none;
+  opacity:0; transition:opacity .5s ease;
+}
+body[data-page="zen"] #scene{ opacity:1; }
+
+#app{ position:relative; z-index:1; min-height:100dvh; }
+
+.page-zen{
+  position:fixed; inset:0;
+  overflow:hidden;
+  touch-action:none;
+  display:flex; flex-direction:column; align-items:center;
+}
+.zen-top{ padding-top:clamp(24px, 8vh, 72px); }
+.zen-line{
+  margin-top:var(--sp-4);
+  font-size:var(--fs-s);
+  color:var(--c-ink-2);
+  letter-spacing:.06em;
+  text-align:center;
+  padding:0 var(--sp-5);
+}
+.zen-entry{
+  position:fixed; left:50%; bottom:clamp(24px, 8vh, 64px);
+  transform:translateX(-50%);
+  display:flex; gap:var(--sp-2); flex-wrap:wrap; justify-content:center;
+  padding:0 var(--sp-4);
+  opacity:0; pointer-events:none;
+  transition:opacity .3s ease;
+}
+.zen-entry.show,
+.zen-entry:focus-within{ opacity:1; pointer-events:auto; }
+.zen-ip{
+  position:fixed; right:clamp(16px, 4vw, 40px); bottom:clamp(16px, 4vh, 40px);
+  opacity:.9;
+}
+.zen-bulb{
+  position:fixed; right:clamp(16px, 4vw, 40px); top:clamp(16px, 4vh, 40px);
+  width:10px; height:10px; border-radius:50%;
+  background:var(--c-accent-2);
+  box-shadow:0 0 12px 2px rgba(244,214,166,.55);
+  animation:bulb-breathe 8s ease-in-out infinite;
+}
+@keyframes bulb-breathe{
+  0%,100%{ opacity:.55; }
+  50%{ opacity:.67; }
+}
+
+/* ============================================================
+   指南頁
+   ============================================================ */
+.shelf{
+  display:grid; grid-template-columns:repeat(2, 1fr); gap:var(--sp-3);
+  margin-bottom:var(--sp-4);
+}
+@media (min-width:640px){
+  .shelf{ grid-template-columns:repeat(4, 1fr); }
+}
+.shelf-card{
+  display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-2);
+  padding:var(--sp-4);
+  background:var(--c-surface);
+  border-radius:var(--r-l);
+  box-shadow:var(--sh-1);
+  transition:transform .2s cubic-bezier(.22,.61,.36,1), box-shadow .2s ease;
+  min-height:120px;
+}
+.shelf-card:hover{ transform:translateY(-1px); box-shadow:var(--sh-2); }
+.shelf-card .title{ font-weight:600; font-size:var(--fs-m); }
+.shelf-card .sub{ font-size:var(--fs-xs); color:var(--c-ink-2); }
+
+.steps{ display:grid; gap:var(--sp-3); }
+.step{ display:flex; gap:var(--sp-3); align-items:flex-start; }
+.step-num{
+  flex:0 0 auto; width:28px; height:28px; border-radius:50%;
+  display:grid; place-items:center;
+  background:var(--c-primary-lt); color:var(--c-primary-dk);
+  font-size:var(--fs-s); font-weight:600;
+  font-family:var(--font-num);
+}
+.step-text{ font-size:var(--fs-s); }
+.step-text b{ display:block; font-size:var(--fs-m); font-weight:500; }
+.step-text small{ color:var(--c-ink-2); font-size:var(--fs-xs); }
+
+.shopkeeper{
+  display:flex; gap:var(--sp-4); align-items:center; flex-wrap:wrap;
+}
+.shopkeeper p{ flex:1 1 220px; font-size:var(--fs-s); line-height:1.9; }
+
+/* ============================================================
+   待辦頁
+   ============================================================ */
+.capture-row{ display:flex; gap:var(--sp-2); margin-bottom:var(--sp-4); }
+.filters{ display:flex; gap:var(--sp-2); margin-bottom:var(--sp-4); flex-wrap:wrap; }
+
+.task-list{ display:grid; gap:var(--sp-2); }
+.task{
+  display:flex; gap:var(--sp-3); align-items:flex-start;
+  padding:var(--sp-3) var(--sp-4);
+  background:var(--c-surface);
+  border-radius:var(--r-m);
+  box-shadow:var(--sh-1);
+  transition:opacity .24s ease, transform .24s ease;
+}
+.task.dragging{ opacity:.5; }
+.task.is-done .task-text{ text-decoration:line-through; color:var(--c-ink-2); }
+
+.check{
+  flex:0 0 auto; width:44px; height:44px; margin:-8px 0;
+  display:grid; place-items:center;
+  color:var(--c-line); border-radius:50%;
+  transition:color .24s ease, background-color .24s ease;
+}
+.check:hover{ background:var(--c-primary-lt); }
+.task.is-done .check{ color:var(--c-ok); }
+
+.task-main{ flex:1 1 auto; min-width:0; display:grid; gap:var(--sp-1); }
+.task-text{
+  width:100%; background:transparent; border:none; padding:2px 0;
+  font-size:var(--fs-m); border-bottom:1px solid transparent;
+  transition:border-color .2s ease;
+}
+.task-text:focus{ outline:none; border-bottom-color:var(--c-primary); }
+.task-meta{ display:flex; gap:var(--sp-3); align-items:center; flex-wrap:wrap; }
+.mini-field{
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:var(--fs-xs); color:var(--c-ink-2);
+}
+.mini-field input,
+.mini-field select{
+  background:transparent; border:1px solid var(--c-line);
+  border-radius:var(--r-s); padding:2px 6px; font-size:var(--fs-xs);
+  color:var(--c-ink);
+}
+.mini-field input[type="number"]{ width:56px; font-family:var(--font-num); }
+
+.task-actions{ display:flex; gap:2px; flex:0 0 auto; }
+.task-actions button{
+  width:32px; height:32px; border-radius:var(--r-s);
+  display:grid; place-items:center;
+  color:var(--c-ink-2); font-size:var(--fs-s);
+  transition:background-color .2s ease;
+}
+.task-actions button:hover{ background:var(--c-primary-lt); }
+
+.empty{
+  display:flex; flex-direction:column; align-items:center; gap:var(--sp-3);
+  padding:var(--sp-6) var(--sp-4);
+  color:var(--c-ink-2); font-size:var(--fs-s);
+}
+
+/* ============================================================
+   執貨（時間分配器）
+   ============================================================ */
+.plan-form{
+  display:flex; gap:var(--sp-4); align-items:flex-end; flex-wrap:wrap;
+}
+.field{ display:grid; gap:4px; font-size:var(--fs-xs); color:var(--c-ink-2); }
+.field input{
+  min-height:44px; padding:0 var(--sp-3);
+  background:var(--c-bg); border:1px solid var(--c-line);
+  border-radius:var(--r-s); font-size:var(--fs-m); color:var(--c-ink);
+  font-family:var(--font-num);
+}
+.pick-list{ display:grid; gap:var(--sp-2); }
+.pick{
+  display:flex; align-items:center; gap:var(--sp-3);
+  padding:var(--sp-2) 0; font-size:var(--fs-s); cursor:pointer;
+}
+.pick input{ width:20px; height:20px; accent-color:var(--c-primary-dk); }
+.pick em{ margin-left:auto; color:var(--c-ink-2); font-style:normal; font-size:var(--fs-xs); }
+
+.plan-summary{
+  display:flex; gap:var(--sp-4); flex-wrap:wrap;
+  font-size:var(--fs-s); color:var(--c-ink-2);
+  margin-bottom:var(--sp-3);
+}
+.plan-summary b{ color:var(--c-ink); font-family:var(--font-num); }
+
+.blocks{ display:grid; gap:var(--sp-2); }
+.block{
+  display:flex; align-items:center; gap:var(--sp-3);
+  width:100%; text-align:left;
+  padding:var(--sp-3) var(--sp-4);
+  background:var(--c-surface);
+  border-radius:var(--r-m);
+  box-shadow:var(--sh-1);
+  border-left:4px solid var(--c-primary);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.block:hover{ transform:translateY(-1px); box-shadow:var(--sh-2); }
+.block.prio-high{ border-left-color:var(--c-warn); }
+.block.prio-mid{ border-left-color:var(--c-primary); }
+.block.prio-low{ border-left-color:var(--c-ok); }
+.block-time{ font-family:var(--font-num); font-size:var(--fs-xs); color:var(--c-ink-2); min-width:96px; }
+.block-name{ flex:1 1 auto; font-size:var(--fs-s); }
+.block-dur{ font-size:var(--fs-xs); color:var(--c-ink-2); }
+
+.overflow-title{
+  font-size:var(--fs-s); color:var(--c-warn); margin:var(--sp-5) 0 var(--sp-2);
+  font-weight:500;
+}
+.overflow-list{ display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+.price-tag{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 12px; border-radius:var(--r-full);
+  background:var(--c-paper);
+  box-shadow:inset 0 0 0 1px var(--c-wood-lt);
+  font-size:var(--fs-xs); color:var(--c-ink-2);
+}
+
+/* ============================================================
+   小遊戲
+   ============================================================ */
+.game-head{
+  display:flex; justify-content:space-between; gap:var(--sp-3);
+  flex-wrap:wrap; margin-bottom:var(--sp-4);
+}
+.seg{ display:flex; gap:var(--sp-2); }
+.game-stats{
+  display:flex; gap:var(--sp-4); flex-wrap:wrap;
+  font-size:var(--fs-s); color:var(--c-ink-2);
+}
+.game-stats b{ font-family:var(--font-num); color:var(--c-ink); }
+
+.grid-board{
+  display:grid; gap:var(--sp-2);
+  max-width:420px; margin:0 auto;
+}
+.cell{
+  aspect-ratio:1/1;
+  display:grid; place-items:center;
+  background:var(--c-bg);
+  border-radius:var(--r-m);
+  font-family:var(--font-num);
+  font-size:var(--fs-l);
+  color:var(--c-ink);
+  transition:background-color .18s ease, transform .18s ease, color .18s ease;
+}
+.cell:hover{ background:var(--c-primary-lt); }
+.cell.hit{
+  background:var(--c-primary);
+  color:#fff;
+  transform:scale(.96);
+}
+[data-theme="dark"] .cell.hit{ color:#0B1D20; }
+.game-foot{ display:flex; justify-content:center; margin-top:var(--sp-4); }
+
+.reality{ text-align:center; }
+.reality .breath{
+  width:64px; height:64px; margin:var(--sp-4) auto;
+  border-radius:50%;
+  background:var(--c-primary-lt);
+  animation:reality-breath 3s ease-in-out infinite;
+}
+@keyframes reality-breath{
+  0%,100%{ transform:scale(.8); opacity:.6; }
+  50%{ transform:scale(1.1); opacity:1; }
+}
+.reality p{ font-size:var(--fs-s); line-height:1.9; margin-bottom:var(--sp-4); }
+.reality .actions{ display:flex; gap:var(--sp-2); justify-content:center; flex-wrap:wrap; }
+
+/* ============================================================
+   收銀處（設定）
+   ============================================================ */
+.setting-row{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:var(--sp-4); padding:var(--sp-3) 0;
+  border-bottom:1px solid var(--c-line);
+  flex-wrap:wrap;
+}
+.setting-row:last-child{ border-bottom:none; }
+.setting-row .label{ font-size:var(--fs-s); }
+.setting-row .sub{ font-size:var(--fs-xs); color:var(--c-ink-2); }
+.setting-row .control{ display:flex; gap:var(--sp-2); flex-wrap:wrap; }
+
+.stats-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr));
+  gap:var(--sp-3); margin-bottom:var(--sp-4);
+}
+.stat{
+  padding:var(--sp-4); background:var(--c-bg);
+  border-radius:var(--r-m); text-align:center;
+}
+.stat .num{
+  font-family:var(--font-num); font-size:var(--fs-xl); font-weight:600;
+  line-height:1.2;
+}
+.stat .cap{ font-size:var(--fs-xs); color:var(--c-ink-2); }
+
+/* ============================================================
+   快速捕捉 / 專注模式 overlay
+   ============================================================ */
+.qc-backdrop{
+  position:fixed; inset:0; z-index:150;
+  display:grid; place-items:center;
+  padding:var(--sp-4);
+  background:rgba(16,38,42,.28);
+  backdrop-filter:blur(3px);
+  animation:fade-in .2s ease;
+}
+.qc{
+  width:min(440px, 100%);
+  display:grid; gap:var(--sp-3);
+  animation:fade-up .28s cubic-bezier(.22,.61,.36,1);
+}
+.qc-label{ font-size:var(--fs-s); color:var(--c-ink-2); }
+.qc-hint{ font-size:var(--fs-xs); color:var(--c-ink-2); }
+
+.now-backdrop{
+  position:fixed; inset:0; z-index:160;
+  display:grid; place-items:center;
+  padding:var(--sp-5);
+  background:var(--c-bg);
+  animation:fade-in .3s ease;
+}
+.now{ display:grid; justify-items:center; gap:var(--sp-4); text-align:center; }
+.now-task{ font-size:var(--fs-l); font-weight:500; max-width:min(420px, 90vw); }
+.now-ring{ position:relative; width:220px; height:220px; }
+.now-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.ring-bg{ fill:none; stroke:var(--c-line); stroke-width:6; }
+.ring-fg{
+  fill:none; stroke:var(--c-primary-dk); stroke-width:6; stroke-linecap:round;
+  transition:stroke-dashoffset 1s linear;
+}
+.now-time{
+  position:absolute; inset:0; display:grid; place-items:center;
+  font-family:var(--font-num); font-size:var(--fs-2xl); font-weight:500;
+}
+.now-actions{ display:flex; gap:var(--sp-3); flex-wrap:wrap; justify-content:center; }
+.now-sub{ font-size:var(--fs-xs); color:var(--c-ink-2); }
+
+@keyframes fade-in{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes fade-up{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+
+/* ============================================================
+   動態減弱
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+html[data-motion="still"] *,
+html[data-motion="still"] *::before,
+html[data-motion="still"] *::after{
+  animation:none !important;
+  transition:none !important;
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="app"></div>
+
+<script type="module">
+/* ============================================================
+   utils
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const pad2 = (n) => String(n).padStart(2, '0');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const todayKey = (d = new Date()) => {
+  const dt = d instanceof Date ? d : new Date(d);
+  return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+};
+const hhmmToMin = (s) => {
+  const [h, m] = String(s || '00:00').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+const fmtMin = (total) => {
+  const t = ((Math.round(total) % 1440) + 1440) % 1440;
+  return `${pad2(Math.floor(t / 60))}:${pad2(t % 60)}`;
+};
+
+let toastTimer = null;
+function toast(msg) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ============================================================
+   store
+   ============================================================ */
+const STORAGE_KEY = 'mindbite.v1';
+
+const DEFAULT_STATE = {
+  version: 1,
+  tasks: [],
+  plan: { date: '', startAt: '09:00', availableMin: 360, blocks: [], overflow: [] },
+  focusSessions: [],
+  game: { best: {}, playsToday: 0, lastPlayDate: '' },
+  settings: { theme: 'auto', motion: 'normal', fontScale: 'normal' }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const s = JSON.parse(raw);
+    const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    return {
+      ...base, ...s,
+      plan: { ...base.plan, ...(s.plan || {}) },
+      game: { ...base.game, ...(s.game || {}) },
+      settings: { ...base.settings, ...(s.settings || {}) },
+      tasks: Array.isArray(s.tasks) ? s.tasks : [],
+      focusSessions: Array.isArray(s.focusSessions) ? s.focusSessions : []
+    };
+  } catch (e) {
+    console.warn('[mindbite] 讀取本機資料失敗，改用預設值。', e);
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch (e) {
+    console.warn('[mindbite] 儲存失敗', e);
+    toast('儲存唔到…請檢查係咪開咗無痕模式');
+    return false;
+  }
+}
+
+function applySettings() {
+  const root = document.documentElement;
+  root.dataset.theme = state.settings.theme;
+  root.dataset.motion = state.settings.motion;
+  root.dataset.font = state.settings.fontScale;
+  scene.setMotion(state.settings.motion);
+}
+
+/* ============================================================
+   Icon 插槽機制
+   ============================================================ */
+const ICONS = {
+  fish:  { src: null, alt: '' },
+  guide: { src: null, alt: '' },
+  order: { src: null, alt: '' },
+  shelf: { src: null, alt: '' },
+  game:  { src: null, alt: '' },
+  till:  { src: null, alt: '' },
+  back:  { src: null, alt: '' },
+  check: { src: null, alt: '' },
+  close: { src: null, alt: '' },
+  export:{ src: null, alt: '' },
+  bulb:  { src: null, alt: '' },
+  plus:  { src: null, alt: '' }
+};
+
+const ICON_PATHS = {
+  fish:  '<path d="M3.5 12c2.6-4.4 7.4-5.9 11.3-3.4 1.6-1.6 3.5-1.9 4.7-.9-.8 2.5-1.6 3.5-1.6 4.3s.8 1.8 1.6 4.3c-1.2 1-3.1.7-4.7-.9C11 18 6.1 16.4 3.5 12Z"/><circle cx="8.6" cy="11" r=".9" fill="currentColor" stroke="none"/>',
+  guide: '<path d="M4 5.5h5.5A2.5 2.5 0 0 1 12 8v11a2.5 2.5 0 0 0-2.5-2.5H4Z"/><path d="M20 5.5h-5.5A2.5 2.5 0 0 0 12 8v11a2.5 2.5 0 0 1 2.5-2.5H20Z"/>',
+  order: '<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z"/><path d="M9 8.5h6M9 12.5h6"/>',
+  shelf: '<path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 3v3M16 9v3M10 15v3"/>',
+  game:  '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>',
+  till:  '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7.5 8V5.5h9V8M8 13h3"/>',
+  back:  '<path d="M15 5l-7 7 7 7"/>',
+  check: '<path d="M4.5 12.5l5 5L19.5 7"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  export:'<path d="M12 3.5v11M7.5 10L12 14.5 16.5 10M4.5 19.5h15"/>',
+  bulb:  '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.2 11.1V16h6.4v-1.9A6 6 0 0 0 12 3Z"/>',
+  plus:  '<path d="M12 5v14M5 12h14"/>'
+};
+
+function fallbackSvg(key) {
+  const d = ICON_PATHS[key] || ICON_PATHS.bulb;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true" focusable="false">${d}</svg>`;
+}
+
+function mountIcons(root = document) {
+  $$('[data-icon-slot]', root).forEach(el => {
+    const key = el.dataset.iconSlot;
+    const item = ICONS[key];
+    if (item && item.src) {
+      const img = new Image();
+      img.src = item.src;
+      img.alt = item.alt || '';
+      img.width = 24; img.height = 24;
+      img.onerror = () => el.replaceChildren(fallbackNode(key));
+      img.onload = () => el.replaceChildren(img);
+    } else {
+      el.replaceChildren(fallbackNode(key));
+    }
+  });
+}
+function fallbackNode(key) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = fallbackSvg(key).trim();
+  return tpl.content.firstChild;
+}
+
+/* ============================================================
+   IP 插槽機制
+   ============================================================ */
+const IP_ASSETS = {
+  mascot: { src: null, alt: '食腦士多店主' }
+};
+
+function ipSlot(name, size = 96) {
+  return `<div class="ip-slot" style="--ip-size:${size}px" data-ip="${name}">
+    <div class="ip-placeholder" aria-hidden="true"></div>
+  </div>`;
+}
+
+function mountIP(root = document) {
+  $$('[data-ip]', root).forEach(el => {
+    const asset = IP_ASSETS[el.dataset.ip];
+    if (!asset || !asset.src) return;
+    const img = new Image();
+    img.src = asset.src;
+    img.alt = asset.alt || '';
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+    img.onload = () => el.replaceChildren(img);
+  });
+}
+
+function mountAll(root = document) {
+  mountIcons(root);
+  mountIP(root);
+}
+
+/* ============================================================
+   場景：水波、小魚、水草、氣泡（Canvas）
+   ============================================================ */
+const scene = (function () {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let W = 0, H = 0, DPR = 1;
+  let running = false, rafId = 0, lastTs = 0, tSec = 0;
+  let fishes = [], bubbles = [], grasses = [];
+  let motionMode = 'normal';
+
+  const WAVES = [
+    { y: 0.58, amp: 5, len: 320, speed: 0.12, alpha: 0.30, color: '127,182,192' },
+    { y: 0.66, amp: 7, len: 260, speed: 0.18, alpha: 0.24, color: '127,182,192' },
+    { y: 0.74, amp: 9, len: 220, speed: 0.24, alpha: 0.18, color: '163,200,206' }
+  ];
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth || window.innerWidth;
+    H = canvas.clientHeight || window.innerHeight;
+    canvas.width = Math.max(1, Math.round(W * DPR));
+    canvas.height = Math.max(1, Math.round(H * DPR));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    build();
+  }
+
+  function density() {
+    return motionMode === 'gentle' ? 0.6 : 1;
+  }
+
+  function build() {
+    const d = density();
+
+    fishes = [];
+    const fishCount = Math.max(2, Math.round((W < 640 ? 3 : 4) * d));
+    for (let i = 0; i < fishCount; i++) {
+      fishes.push(makeFish());
+    }
+
+    bubbles = [];
+    const bubbleCount = Math.round(10 * d);
+    for (let i = 0; i < bubbleCount; i++) {
+      bubbles.push(makeBubble(true));
+    }
+
+    grasses = [];
+    const grassCount = Math.round((W < 640 ? 5 : 8) * d);
+    for (let i = 0; i < grassCount; i++) {
+      grasses.push({
+        x: (i + 0.5) * (W / grassCount) + (Math.random() - 0.5) * 24,
+        h: 30 + Math.random() * 60,
+        w: 8 + Math.random() * 8,
+        offset: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function makeFish() {
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    return {
+      x: Math.random() * W,
+      y: H * (0.60 + Math.random() * 0.24),
+      size: 8 + Math.random() * 10,
+      speed: W / ((12 + Math.random() * 18) * 1000),
+      dir,
+      phase: Math.random() * Math.PI * 2,
+      wag: 2 + Math.random() * 1.6,
+      depth: 0.35 + Math.random() * 0.5,
+      wait: 0
+    };
+  }
+
+  function makeBubble(atBottom) {
+    return {
+      x: Math.random() * W,
+      y: atBottom ? H * (0.6 + Math.random() * 0.4) : H + 8,
+      r: 1.2 + Math.random() * 2.6,
+      vy: 6 + Math.random() * 14,
+      alpha: 0.12 + Math.random() * 0.22
+    };
+  }
+
+  function step(dt) {
+    for (const f of fishes) {
+      if (f.wait > 0) {
+        f.wait -= dt;
+        if (f.wait <= 0) {
+          f.x = f.dir > 0 ? -f.size * 2 : W + f.size * 2;
+          f.y = H * (0.60 + Math.random() * 0.24);
+        }
+        continue;
+      }
+      f.x += f.speed * dt * f.dir;
+      f.phase += dt * f.wag;
+      if ((f.dir > 0 && f.x > W + f.size * 2) || (f.dir < 0 && f.x < -f.size * 2)) {
+        f.wait = 2 + Math.random() * 6;
+      }
+    }
+
+    for (const b of bubbles) {
+      b.y -= b.vy * dt;
+      b.x += Math.sin((b.y + b.r * 40) * 0.02) * 4 * dt;
+      if (b.y < -10) Object.assign(b, makeBubble(false));
+    }
+  }
+
+  function drawWave(wave, t) {
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 6) {
+      const y = H * wave.y
+        + Math.sin((x / wave.len) + t * wave.speed) * wave.amp
+        + Math.sin((x / (wave.len * 0.47)) - t * wave.speed * 0.6) * wave.amp * 0.35;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = `rgba(${wave.color},${wave.alpha})`;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  function drawFish(x, y, size, dir, phase, depth) {
+    const tail = Math.sin(phase) * 0.35;
+    ctx.save();
+    ctx.globalAlpha = clamp(depth, 0.2, 0.95);
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+    ctx.rotate(Math.sin(phase * 0.6) * 0.06);
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size, size * 0.55, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(240,167,156,.85)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.85, 0);
+    ctx.lineTo(-size * 1.5, -size * 0.42 + tail * size * 0.4);
+    ctx.lineTo(-size * 1.5, size * 0.42 + tail * size * 0.4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(size * 0.45, -size * 0.12, size * 0.09, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(36,68,74,.75)';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawGrass(g, t) {
+    const swing = Math.sin(t * 0.6 + g.offset) * 6 * Math.PI / 180;
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.translate(g.x, H);
+    ctx.rotate(swing);
+    ctx.beginPath();
+    ctx.moveTo(-g.w * 0.5, 0);
+    ctx.quadraticCurveTo(g.w * 0.6, -g.h * 0.55, g.w * 0.12, -g.h);
+    ctx.quadraticCurveTo(-g.w * 0.1, -g.h * 0.5, -g.w * 0.5, 0);
+    ctx.fillStyle = 'rgba(127,160,150,.7)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBubble(b) {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${b.alpha})`;
+    ctx.fill();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.52);
+    ctx.bezierCurveTo(W * 0.30, H * 0.50, W * 0.70, H * 0.54, W, H * 0.51);
+    ctx.strokeStyle = 'rgba(127,182,192,.18)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    for (const w of WAVES) drawWave(w, tSec);
+    for (const g of grasses) drawGrass(g, tSec);
+    for (const f of fishes) {
+      if (f.wait > 0) continue;
+      drawFish(f.x, f.y, f.size, f.dir, f.phase, f.depth);
+    }
+    for (const b of bubbles) drawBubble(b);
+  }
+
+  function loop(ts) {
+    if (!running) return;
+    if (!lastTs) lastTs = ts;
+    const dtMs = Math.min(ts - lastTs, 60);
+    lastTs = ts;
+    tSec += dtMs / 1000;
+    step(dtMs / 1000);
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (running) return;
+    if (motionMode === 'still' || prefersReducedMotion()) {
+      drawStatic();
+      return;
+    }
+    resize();
+    running = true;
+    lastTs = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    lastTs = 0;
+  }
+
+  function drawStatic() {
+    resize();
+    tSec = 0;
+    render();
+  }
+
+  function setMotion(mode) {
+    motionMode = mode || 'normal';
+    if (document.body.dataset.page !== 'zen') {
+      stop();
+      return;
+    }
+    if (motionMode === 'still' || prefersReducedMotion()) {
+      stop();
+      drawStatic();
+    } else {
+      stop();
+      start();
+    }
+  }
+
+  function prefersReducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  let resizeTimer = 0;
+  const ro = new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (document.body.dataset.page !== 'zen') return;
+      resize();
+      if (!running) render();
+    }, 300);
+  });
+  ro.observe(canvas);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stop();
+    } else if (document.body.dataset.page === 'zen') {
+      start();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (document.body.dataset.page === 'zen') resize(); }, 300);
+  });
+
+  return { start, stop, drawStatic, setMotion, resize };
+})();
+
+/* ============================================================
+   共用元件
+   ============================================================ */
+function topbar(active) {
+  const items = [
+    ['guide', '導覽'], ['todo', '落單'], ['plan', '執貨'],
+    ['game', '小遊戲'], ['me', '收銀']
+  ];
+  return `<header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-cn">食腦士多</span>
+      <span class="brand-en">MIND BITE</span>
+    </a>
+    <nav class="topnav" aria-label="主導覽">
+      ${items.map(([k, label]) =>
+        `<a href="#/${k}" class="navlink${k === active ? ' is-active' : ''}"${k === active ? ' aria-current="page"' : ''}>${label}</a>`
+      ).join('')}
+    </nav>
+  </header>`;
+}
+
+/* ============================================================
+   頁面：治癒（魚缸）
+   ============================================================ */
+function renderZen(root) {
+  document.body.dataset.page = 'zen';
+
+  root.innerHTML = `
+    <div class="page-zen" id="zenPage">
+      <div class="zen-bulb" aria-hidden="true"></div>
+
+      <div class="zen-top">
+        <h1 class="signboard">
+          <span class="sign-cn">食腦士多</span>
+          <span class="sign-en">MIND BITE</span>
+        </h1>
+      </div>
+
+      <p class="zen-line">呢度係士多後面嘅水池，坐低先。</p>
+
+      <div class="zen-entry" id="zenEntry">
+        <a class="btn btn-ghost" href="#/guide">入舖睇吓</a>
+        <button class="btn btn-ghost" type="button" data-action="capture">寫低一件事</button>
+        <a class="btn btn-ghost" href="#/plan">排時間</a>
+      </div>
+
+      <div class="zen-ip">${ipSlot('mascot', 96)}</div>
+    </div>
+  `;
+
+  const page = $('#zenPage');
+  const entry = $('#zenEntry');
+  let hideTimer = 0;
+
+  const showEntry = () => {
+    entry.classList.add('show');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      if (!entry.contains(document.activeElement)) entry.classList.remove('show');
+    }, 3000);
+  };
+
+  page.addEventListener('pointermove', showEntry, { passive: true });
+  page.addEventListener('pointerdown', showEntry, { passive: true });
+  page.addEventListener('keydown', showEntry);
+  showEntry();
+
+  page.addEventListener('focusin', () => clearTimeout(hideTimer));
+  page.addEventListener('focusout', () => { hideTimer = setTimeout(() => entry.classList.remove('show'), 1500); });
+
+  let pressTimer = 0;
+  page.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('a,button')) return;
+    pressTimer = setTimeout(() => openCapture(), 600);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+    page.addEventListener(ev, () => clearTimeout(pressTimer))
+  );
+  page.addEventListener('dblclick', (e) => {
+    if (e.target.closest('a,button')) return;
+    openCapture();
+  });
+
+  page.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="capture"]');
+    if (btn) openCapture();
+  });
+}
+
+/* ============================================================
+   頁面：指南（店面導覽）
+   ============================================================ */
+function renderGuide(root) {
+  document.body.dataset.page = 'guide';
+
+  const shelf = [
+    { icon: 'fish',  title: '魚缸',       sub: '入嚟靜三秒',   href: '#/' },
+    { icon: 'order', title: '落單',       sub: '記低一件事',   href: '#/todo' },
+    { icon: 'shelf', title: '執貨',       sub: '排好今日時間', href: '#/plan' },
+    { icon: 'game',  title: '小遊戲機',   sub: '3 分鐘熱身',   href: '#/game' }
+  ];
+
+  root.innerHTML = `
+    ${topbar('guide')}
+    <main class="wrap">
+      <h1 class="page-title">店面導覽</h1>
+      <p class="page-sub">舖頭細細，但你想記低嘅嘢，都擺得落。</p>
+
+      <section class="shelf" aria-label="功能入口">
+        ${shelf.map(c => `
+          <a class="shelf-card" href="${c.href}">
+            <span class="icon-slot" data-icon-slot="${c.icon}" aria-hidden="true"></span>
+            <span class="title">${c.title}</span>
+            <span class="sub">${c.sub}</span>
+          </a>
+        `).join('')}
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">點樣「拍卡入場」</h2>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <div class="step-text">
+              <b>開啟手機 NFC</b>
+              <small>iPhone 7 以上 / iOS 13 以上；Android 多數機型預設開啟。</small>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <div class="step-text">
+              <b>將手機靠近貼紙</b>
+              <small>貼紙貼喺書枱、門邊、雪櫃面，任何你返到屋企會見到嘅位。</small>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <div class="step-text">
+              <b>自動開啟魚缸頁</b>
+              <small>冇通知、冇滾動，只有水波同小魚。讀唔到嘅話，直接輸入網址一樣得。</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">店主講兩句</h2>
+        <div class="shopkeeper">
+          ${ipSlot('mascot', 160)}
+          <p>「我間舖細細，但你想記低嘅嘢，我都幫你擺得落。<br>
+             唔急，慢慢嚟，反正你都唔會一次做完。」</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">私隱</h2>
+        <p class="muted">所有資料只存在你呢部裝置嘅瀏覽器入面。我哋睇唔到，亦都冇帳號、冇追蹤、冇上傳。</p>
+      </section>
+    </main>
+  `;
+}
+
+/* ============================================================
+   任務：共用操作
+   ============================================================ */
+function addTask(text, opts = {}) {
+  const t = String(text || '').trim();
+  if (!t) return null;
+  const task = {
+    id: uid(),
+    text: t,
+    estimate: opts.estimate ?? 25,
+    priority: opts.priority || 'mid',
+    done: false,
+    createdAt: Date.now(),
+    doneAt: null,
+    bucket: 'inbox'
+  };
+  state.tasks.unshift(task);
+  saveState();
+  return task;
+}
+
+function findTask(id) {
+  return state.tasks.find(t => t.id === id) || null;
+}
+
+/* ============================================================
+   頁面：待辦（落單／貨架）
+   ============================================================ */
+function renderTodo(root) {
+  document.body.dataset.page = 'todo';
+  let filter = 'all';
+
+  root.innerHTML = `
+    ${topbar('todo')}
+    <main class="wrap">
+      <h1 class="page-title">落單</h1>
+      <p class="page-sub">有咩想買？寫低先。打完成再按 Enter 就上貨架。</p>
+
+      <div class="capture-row">
+        <input id="taskInput" class="input-quick" type="text"
+               placeholder="打一件事，Enter 記低…" aria-label="新增待辦事項" autocomplete="off">
+        <button class="btn btn-primary" id="addBtn" type="button">記低</button>
+      </div>
+
+      <div class="filters" role="group" aria-label="篩選">
+        <button class="chip is-active" type="button" data-filter="all">全部</button>
+        <button class="chip" type="button" data-filter="open">未完成</button>
+        <button class="chip" type="button" data-filter="done">已完成</button>
+      </div>
+
+      <ul class="task-list" id="taskList"></ul>
+
+      <div class="empty" id="emptyState" hidden>
+        ${ipSlot('mascot', 120)}
+        <p>先寫一件就好。</p>
+      </div>
+    </main>
+  `;
+
+  const list = $('#taskList');
+  const empty = $('#emptyState');
+  const input = $('#taskInput');
+
+  function filtered() {
+    if (filter === 'open') return state.tasks.filter(t => !t.done);
+    if (filter === 'done') return state.tasks.filter(t => t.done);
+    return state.tasks;
+  }
+
+  function taskRowHTML(t) {
+    return `<li class="task${t.done ? ' is-done' : ''}" data-id="${t.id}" draggable="true">
+      <button class="check" type="button" data-act="toggle"
+              aria-pressed="${t.done}" aria-label="${t.done ? '標記未完成' : '標記完成'}">
+        <span class="icon-slot" data-icon-slot="check" aria-hidden="true"></span>
+      </button>
+      <div class="task-main">
+        <input class="task-text" type="text" value="${esc(t.text)}" aria-label="任務內容">
+        <div class="task-meta">
+          <label class="mini-field">
+            <input class="task-est" type="number" min="0" step="5" value="${Number(t.estimate) || 0}"
+                   aria-label="預估分鐘"> <span>分鐘</span>
+          </label>
+          <label class="mini-field">
+            <select class="task-prio" aria-label="優先級">
+              <option value="high"${t.priority === 'high' ? ' selected' : ''}>高</option>
+              <option value="mid"${t.priority === 'mid' ? ' selected' : ''}>中</option>
+              <option value="low"${t.priority === 'low' ? ' selected' : ''}>低</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button type="button" data-act="up" aria-label="上移">↑</button>
+        <button type="button" data-act="down" aria-label="下移">↓</button>
+        <button type="button" data-act="del" aria-label="刪除">×</button>
+      </div>
+    </li>`;
+  }
+
+  function draw() {
+    const items = filtered();
+    list.innerHTML = items.map(taskRowHTML).join('');
+    empty.hidden = items.length > 0;
+    mountIcons(list);
+  }
+
+  function commit() {
+    const v = input.value.trim();
+    if (!v) return;
+    addTask(v);
+    input.value = '';
+    input.focus();
+    draw();
+  }
+
+  $('#addBtn').addEventListener('click', commit);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+  });
+
+  $$('.filters .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      filter = chip.dataset.filter;
+      $$('.filters .chip').forEach(c => c.classList.toggle('is-active', c === chip));
+      draw();
+    });
+  });
+
+  list.addEventListener('click', (e) => {
+    const li = e.target.closest('.task');
+    if (!li) return;
+    const task = findTask(li.dataset.id);
+    if (!task) return;
+    const act = e.target.closest('[data-act]')?.dataset.act;
+
+    if (act === 'toggle') {
+      task.done = !task.done;
+      task.doneAt = task.done ? Date.now() : null;
+      saveState();
+      draw();
+    } else if (act === 'up' || act === 'down') {
+      const idx = state.tasks.indexOf(task);
+      const next = act === 'up' ? idx - 1 : idx + 1;
+      if (next < 0 || next >= state.tasks.length) return;
+      [state.tasks[idx], state.tasks[next]] = [state.tasks[next], state.tasks[idx]];
+      saveState();
+      draw();
+    } else if (act === 'del') {
+      if (!confirm('刪除呢件事？')) return;
+      state.tasks = state.tasks.filter(t => t.id !== task.id);
+      saveState();
+      draw();
+    }
+  });
+
+  list.addEventListener('change', (e) => {
+    const li = e.target.closest('.task');
+    if (!li) return;
+    const task = findTask(li.dataset.id);
+    if (!task) return;
+
+    if (e.target.classList.contains('task-text')) {
+      const v = e.target.value.trim();
+      task.text = v || task.text;
+      e.target.value = task.text;
+      saveState();
+    } else if (e.target.classList.contains('task-est')) {
+      task.estimate = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+    } else if (e.target.classList.contains('task-prio')) {
+      task.priority = e.target.value;
+      saveState();
+    }
+  });
+
+  let draggingId = null;
+  list.addEventListener('dragstart', (e) => {
+    if (filter !== 'all') { e.preventDefault(); return; }
+    const li = e.target.closest('.task');
+    if (!li) return;
+    draggingId = li.dataset.id;
+    li.classList.add('dragging');
+    try { e.dataTransfer.setData('text/plain', draggingId); } catch (_) {}
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  list.addEventListener('dragover', (e) => {
+    if (!draggingId) return;
+    e.preventDefault();
+    const li = e.target.closest('.task');
+    const draggingEl = list.querySelector('.task.dragging');
+    if (!li || !draggingEl || li === draggingEl) return;
+    const rect = li.getBoundingClientRect();
+    const before = e.clientY < rect.top + rect.height / 2;
+    list.insertBefore(draggingEl, before ? li : li.nextSibling);
+  });
+  list.addEventListener('drop', (e) => e.preventDefault());
+  list.addEventListener('dragend', () => {
+    const draggingEl = list.querySelector('.task.dragging');
+    if (draggingEl) draggingEl.classList.remove('dragging');
+    if (!draggingId) return;
+    draggingId = null;
+    const order = [...list.children].map(li => li.dataset.id);
+    state.tasks.sort((a, b) => {
+      const ia = order.indexOf(a.id);
+      const ib = order.indexOf(b.id);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+    saveState();
+    draw();
+  });
+
+  draw();
+}
+
+/* ============================================================
+   頁面：執貨（時間分配器）
+   ============================================================ */
+function renderPlan(root) {
+  document.body.dataset.page = 'plan';
+
+  const openTasks = state.tasks.filter(t => !t.done);
+
+  root.innerHTML = `
+    ${topbar('plan')}
+    <main class="wrap">
+      <h1 class="page-title">執貨</h1>
+      <p class="page-sub">今日有幾多時間，就排幾多嘢。排唔落嘅，聽日先講。</p>
+
+      <section class="card plan-form">
+        <div class="field">
+          <label for="startAt">開始時間</label>
+          <input id="startAt" type="time" value="${state.plan.startAt || '09:00'}">
+        </div>
+        <div class="field">
+          <label for="availMin">可用時長（分鐘）</label>
+          <input id="availMin" type="number" min="10" step="10" value="${Number(state.plan.availableMin) || 360}">
+        </div>
+        <button class="btn btn-primary" id="scheduleBtn" type="button">幫我排</button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">揀邊幾件</h2>
+        <ul class="pick-list" id="pickList">
+          ${openTasks.length
+            ? openTasks.map(t => `
+                <li>
+                  <label class="pick">
+                    <input type="checkbox" value="${t.id}" checked>
+                    <span>${esc(t.text)}</span>
+                    <em>${Number(t.estimate) || 25} 分</em>
+                  </label>
+                </li>`).join('')
+            : '<li class="muted">貨架仲係空，去「落單」寫低幾件事先。</li>'}
+        </ul>
+      </section>
+
+      <section id="planResult" class="plan-result" aria-live="polite"></section>
+    </main>
+  `;
+
+  const resultBox = $('#planResult');
+
+  function selectedIds() {
+    return $$('#pickList input[type="checkbox"]:checked').map(i => i.value);
+  }
+
+  function doSchedule() {
+    const startAt = $('#startAt').value || '09:00';
+    const availableMin = Math.max(10, Number($('#availMin').value) || 360);
+    const ids = new Set(selectedIds());
+
+    const pool = state.tasks
+      .filter(t => !t.done && ids.has(t.id))
+      .slice()
+      .sort((a, b) => {
+        const order = { high: 0, mid: 1, low: 2 };
+        const pa = order[a.priority] ?? 1;
+        const pb = order[b.priority] ?? 1;
+        if (pa !== pb) return pa - pb;
+        const ea = Number(a.estimate) || 25;
+        const eb = Number(b.estimate) || 25;
+        return ea - eb;
+      });
+
+    const blocks = [];
+    const overflow = [];
+    let cursor = 0;
+
+    for (const t of pool) {
+      const dur = Math.max(5, Number(t.estimate) || 25);
+      if (cursor + dur > availableMin) {
+        overflow.push(t.id);
+        continue;
+      }
+      blocks.push({ taskId: t.id, startMin: cursor, durationMin: dur });
+      cursor += dur + 5;
+    }
+
+    state.plan = { date: todayKey(), startAt, availableMin, blocks, overflow };
+    saveState();
+    drawResult();
+  }
+
+  function drawResult() {
+    const { blocks = [], overflow = [], startAt = '09:00', availableMin = 360 } = state.plan || {};
+
+    if (!blocks.length && !overflow.length) {
+      resultBox.innerHTML = '';
+      return;
+    }
+
+    const startMin = hhmmToMin(startAt);
+    let usedMin = 0;
+
+    const rows = blocks.map(b => {
+      const task = findTask(b.taskId);
+      if (!task) return '';
+      usedMin += b.durationMin;
+      const s = startMin + b.startMin;
+      return `<button class="block prio-${task.priority}" type="button"
+                      data-block="${task.id}" data-dur="${b.durationMin}">
+        <span class="block-time">${fmtMin(s)}–${fmtMin(s + b.durationMin)}</span>
+        <span class="block-name">${esc(task.text)}</span>
+        <span class="block-dur">${b.durationMin} 分</span>
+      </button>`;
+    }).join('');
+
+    const remain = Math.max(0, availableMin - usedMin);
+
+    resultBox.innerHTML = `
+      <div class="card">
+        <h2 class="card-title">今日貨單</h2>
+        <div class="plan-summary">
+          <span>已排 <b>${blocks.length}</b> 件</span>
+          <span>共 <b>${usedMin}</b> 分鐘</span>
+          <span>剩餘 <b>${remain}</b> 分鐘</span>
+        </div>
+        <div class="blocks">${rows || '<p class="muted">一件都排唔落，試下增加可用時間或者減少任務。</p>'}</div>
+        ${overflow.length ? `
+          <p class="overflow-title">聽日先講（排唔落）</p>
+          <div class="overflow-list">
+            ${overflow.map(id => {
+              const t = findTask(id);
+              return t ? `<span class="price-tag">${esc(t.text)}</span>` : '';
+            }).join('')}
+          </div>` : ''}
+        ${blocks.length ? `
+          <div style="margin-top:var(--sp-5);display:flex;gap:var(--sp-2);flex-wrap:wrap">
+            <button class="btn btn-ghost" type="button" id="onlyOneBtn">只留一件事</button>
+            <button class="btn btn-ghost" type="button" id="rescheduleBtn">重新排程</button>
+          </div>` : ''}
+      </div>
+    `;
+
+    $$('.block', resultBox).forEach(btn => {
+      btn.addEventListener('click', () => {
+        openNowMode(btn.dataset.block, Number(btn.dataset.dur) || 25);
+      });
+    });
+
+    const onlyOne = $('#onlyOneBtn');
+    if (onlyOne) {
+      onlyOne.addEventListener('click', () => {
+        const first = state.plan.blocks[0];
+        if (!first) return;
+        state.plan.blocks = [first];
+        state.plan.overflow = state.tasks
+          .filter(t => !t.done && t.id !== first.taskId)
+          .map(t => t.id);
+        saveState();
+        drawResult();
+        toast('只留最高優先嗰件，其餘聽日先講');
+      });
+    }
+
+    const resched = $('#rescheduleBtn');
+    if (resched) resched.addEventListener('click', doSchedule);
+  }
+
+  $('#scheduleBtn').addEventListener('click', doSchedule);
+  drawResult();
+}
+
+/* ============================================================
+   一件事模式（Now Mode）
+   ============================================================ */
+let nowTimer = null;
+let nowEscHandler = null;
+
+function openNowMode(taskId, minutes) {
+  const task = findTask(taskId);
+  if (!task) return;
+  closeNowMode();
+
+  const total = Math.max(1, minutes) * 60;
+  let remain = total;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'now-backdrop';
+  wrap.id = 'nowBackdrop';
+  wrap.innerHTML = `
+    <div class="now" role="dialog" aria-modal="true" aria-label="專注模式">
+      <p class="now-task">${esc(task.text)}</p>
+      <div class="now-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="54"
+                  stroke-dasharray="339.29" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="now-time" id="nowTime">${fmtClock(remain)}</div>
+      </div>
+      <p class="now-sub">而家只做呢一件。</p>
+      <div class="now-actions">
+        <button class="btn btn-primary" type="button" id="nowDone">完成</button>
+        <button class="btn btn-ghost" type="button" id="nowBreak">休息</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  const ringFg = $('#ringFg', wrap);
+  const timeEl = $('#nowTime', wrap);
+  const CIRC = 2 * Math.PI * 54;
+
+  function tick() {
+    remain -= 1;
+    if (remain < 0) remain = 0;
+    timeEl.textContent = fmtClock(remain);
+    const ratio = remain / total;
+    ringFg.setAttribute('stroke-dashoffset', String(CIRC * (1 - ratio)));
+    if (remain === 0) {
+      clearInterval(nowTimer);
+      nowTimer = null;
+      timeEl.textContent = '時間到';
+      toast('時間到。飲啖水，望吓窗外。');
+    }
+  }
+  timeEl.textContent = fmtClock(remain);
+  nowTimer = setInterval(tick, 1000);
+
+  function finish(recordedMinutes) {
+    if (recordedMinutes > 0) {
+      state.focusSessions.push({
+        id: uid(),
+        taskId: task.id,
+        startAt: Date.now(),
+        minutes: recordedMinutes
+      });
+      saveState();
+    }
+    closeNowMode();
+  }
+
+  $('#nowDone', wrap).addEventListener('click', () => {
+    const done = Math.round((total - remain) / 60);
+    task.done = true;
+    task.doneAt = Date.now();
+    saveState();
+    finish(done);
+    toast('做完一件，唔錯。');
+  });
+
+  $('#nowBreak', wrap).addEventListener('click', () => {
+    const done = Math.round((total - remain) / 60);
+    finish(done);
+  });
+
+  nowEscHandler = (e) => {
+    if (e.key === 'Escape') {
+      const done = Math.round((total - remain) / 60);
+      finish(done);
+    }
+  };
+  document.addEventListener('keydown', nowEscHandler);
+}
+
+function closeNowMode() {
+  clearInterval(nowTimer);
+  nowTimer = null;
+  if (nowEscHandler) {
+    document.removeEventListener('keydown', nowEscHandler);
+    nowEscHandler = null;
+  }
+  const el = $('#nowBackdrop');
+  if (el) el.remove();
+}
+
+function fmtClock(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${pad2(m)}:${pad2(s)}`;
+}
+
+/* ============================================================
+   頁面：小遊戲（舒爾特方格）
+   ============================================================ */
+let activeGameCleanup = null;
+
+function renderGame(root) {
+  document.body.dataset.page = 'game';
+
+  const gs = {
+    size: 3,
+    order: [],
+    next: 1,
+    startAt: 0,
+    tickTimer: null,
+    lockTimer: null,
+    playsThisRound: 0
+  };
+
+  function cleanup() {
+    clearInterval(gs.tickTimer);
+    gs.tickTimer = null;
+    clearInterval(gs.lockTimer);
+    gs.lockTimer = null;
+  }
+  activeGameCleanup = cleanup;
+
+  root.innerHTML = `
+    ${topbar('game')}
+    <main class="wrap">
+      <h1 class="page-title">小遊戲機</h1>
+      <p class="page-sub">3 分鐘熱身，玩完就返去做嘢。</p>
+
+      <section class="card">
+        <div class="game-head">
+          <div class="seg" role="group" aria-label="難度">
+            <button class="chip" type="button" data-size="3">3×3</button>
+            <button class="chip" type="button" data-size="4">4×4</button>
+            <button class="chip" type="button" data-size="5">5×5</button>
+          </div>
+          <div class="game-stats">
+            <span>下一個：<b id="nextNum">1</b></span>
+            <span>用時：<b id="gameTime">0.0s</b></span>
+            <span>最佳：<b id="gameBest">—</b></span>
+          </div>
+        </div>
+        <div class="grid-board" id="board"></div>
+        <div class="game-foot">
+          <button class="btn btn-ghost" type="button" id="restartBtn">重新開始</button>
+        </div>
+      </section>
+
+      <section id="realityBox" class="card reality" hidden></section>
+    </main>
+  `;
+
+  const board = $('#board');
+  const nextEl = $('#nextNum');
+  const timeEl = $('#gameTime');
+  const bestEl = $('#gameBest');
+  const realityBox = $('#realityBox');
+
+  function bestOf(size) {
+    const b = state.game.best?.[size];
+    return typeof b === 'number' ? b : null;
+  }
+
+  function updateBest() {
+    const b = bestOf(gs.size);
+    bestEl.textContent = b ? (b / 1000).toFixed(1) + 's' : '—';
+  }
+
+  function setSize(size) {
+    gs.size = size;
+    $$('.seg .chip', root).forEach(c =>
+      c.classList.toggle('is-active', Number(c.dataset.size) === size)
+    );
+    newRound();
+  }
+
+  function newRound() {
+    cleanup();
+    gs.next = 1;
+    gs.startAt = 0;
+    realityBox.hidden = true;
+    realityBox.innerHTML = '';
+
+    const n = gs.size * gs.size;
+    const nums = Array.from({ length: n }, (_, i) => i + 1);
+    for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    gs.order = nums;
+
+    board.style.gridTemplateColumns = `repeat(${gs.size}, 1fr)`;
+    board.innerHTML = nums.map(v =>
+      `<button class="cell" type="button" data-num="${v}" aria-label="數字 ${v}">${v}</button>`
+    ).join('');
+
+    nextEl.textContent = '1';
+    timeEl.textContent = '0.0s';
+    updateBest();
+  }
+
+  function startTicking() {
+    gs.startAt = performance.now();
+    clearInterval(gs.tickTimer);
+    gs.tickTimer = setInterval(() => {
+      timeEl.textContent = ((performance.now() - gs.startAt) / 1000).toFixed(1) + 's';
+    }, 100);
+  }
+
+  function finishRound() {
+    clearInterval(gs.tickTimer);
+    gs.tickTimer = null;
+    const elapsed = Math.round(performance.now() - gs.startAt);
+
+    if (!state.game.best) state.game.best = {};
+    const prev = state.game.best[gs.size];
+    const isBest = typeof prev !== 'number' || elapsed < prev;
+    if (isBest) {
+      state.game.best[gs.size] = elapsed;
+      saveState();
+    }
+    updateBest();
+
+    const today = todayKey();
+    if (state.game.lastPlayDate !== today) {
+      state.game.lastPlayDate = today;
+      state.game.playsToday = 0;
+    }
+    state.game.playsToday = (state.game.playsToday || 0) + 1;
+    saveState();
+    gs.playsThisRound += 1;
+
+    showReality(elapsed, isBest);
+  }
+
+  function showReality(elapsedMs, isBest) {
+    clearInterval(gs.lockTimer);
+    const lockSeconds = gs.playsThisRound >= 3 ? 5 : 3;
+
+    realityBox.hidden = false;
+    realityBox.innerHTML = `
+      <h2 class="card-title">回到現實</h2>
+      <div class="breath" aria-hidden="true"></div>
+      <p>
+        你頭先好專注，唔錯${isBest ? '（仲破咗自己紀錄）' : ''}。<br>
+        用時 ${(elapsedMs / 1000).toFixed(1)} 秒。<br>
+        而家——抬起頭，望吓離你最遠嗰樣嘢。
+      </p>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="restBtn">休息一下</button>
+        <button class="btn btn-ghost" type="button" id="againBtn" disabled>再一局（${lockSeconds}）</button>
+      </div>
+    `;
+
+    const again = $('#againBtn', realityBox);
+    let left = lockSeconds;
+    gs.lockTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(gs.lockTimer);
+        gs.lockTimer = null;
+        again.disabled = false;
+        again.textContent = '再一局';
+      } else {
+        again.textContent = `再一局（${left}）`;
+      }
+    }, 1000);
+
+    again.addEventListener('click', () => {
+      if (again.disabled) return;
+      newRound();
+    });
+
+    $('#restBtn', realityBox).addEventListener('click', () => {
+      cleanup();
+      if (location.hash === '#/' || location.hash === '') {
+        router();
+      } else {
+        location.hash = '#/';
+      }
+    });
+  }
+
+  board.addEventListener('click', (e) => {
+    const cell = e.target.closest('.cell');
+    if (!cell) return;
+    if (cell.classList.contains('hit')) return;
+
+    const num = Number(cell.dataset.num);
+    if (num !== gs.next) return;
+
+    cell.classList.add('hit');
+    cell.setAttribute('aria-disabled', 'true');
+
+    if (gs.next === 1) startTicking();
+
+    gs.next += 1;
+    nextEl.textContent = gs.next > gs.size * gs.size ? '✓' : String(gs.next);
+
+    if (gs.next > gs.size * gs.size) {
+      finishRound();
+    }
+  });
+
+  $$('.seg .chip', root).forEach(chip => {
+    chip.addEventListener('click', () => setSize(Number(chip.dataset.size)));
+  });
+
+  $('#restartBtn').addEventListener('click', newRound);
+
+  setSize(3);
+}
+
+/* ============================================================
+   頁面：收銀處（設定／統計／備份）
+   ============================================================ */
+function renderMe(root) {
+  document.body.dataset.page = 'me';
+
+  const today = todayKey();
+  const doneToday = state.tasks.filter(t =>
+    t.done && t.doneAt && todayKey(t.doneAt) === today
+  ).length;
+
+  const focusToday = state.focusSessions
+    .filter(s => s.startAt && todayKey(s.startAt) === today)
+    .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+
+  const bests = state.game.best || {};
+  const bestText = Object.keys(bests).length
+    ? Object.entries(bests).map(([k, v]) => `${k}×${k}：${(v / 1000).toFixed(1)}s`).join(' ')
+    : '未玩過';
+
+  root.innerHTML = `
+    ${topbar('me')}
+    <main class="wrap">
+      <h1 class="page-title">收銀處</h1>
+      <p class="page-sub">埋單、找數、順便睇下自己今日做咗幾多。</p>
+
+      <section class="card">
+        <h2 class="card-title">今日</h2>
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="num">${doneToday}</div>
+            <div class="cap">完成咗幾多件</div>
+          </div>
+          <div class="stat">
+            <div class="num">${focusToday}</div>
+            <div class="cap">專注分鐘</div>
+          </div>
+          <div class="stat">
+            <div class="num">${state.tasks.filter(t => !t.done).length}</div>
+            <div class="cap">貨架上未做</div>
+          </div>
+        </div>
+        <p class="muted">小遊戲最佳：${esc(bestText)}</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">設定</h2>
+
+        <div class="setting-row">
+          <div>
+            <div class="label">主題</div>
+            <div class="sub">跟隨系統，或者自己揀。</div>
+          </div>
+          <div class="control" role="group" aria-label="主題">
+            <button class="chip" type="button" data-setting="theme" data-value="auto">跟系統</button>
+            <button class="chip" type="button" data-setting="theme" data-value="light">淺色</button>
+            <button class="chip" type="button" data-setting="theme" data-value="dark">深色</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="label">動態強度</div>
+            <div class="sub">覺得畫面太郁，可以揀「靜止」。</div>
+          </div>
+          <div class="control" role="group" aria-label="動態強度">
+            <button class="chip" type="button" data-setting="motion" data-value="normal">標準</button>
+            <button class="chip" type="button" data-setting="motion" data-value="gentle">溫和</button>
+            <button class="chip" type="button" data-setting="motion" data-value="still">靜止</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="label">字級</div>
+            <div class="sub">睇得舒服最緊要。</div>
+          </div>
+          <div class="control" role="group" aria-label="字級">
+            <button class="chip" type="button" data-setting="fontScale" data-value="normal">標準</button>
+            <button class="chip" type="button" data-setting="fontScale" data-value="large">大</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">資料備份</h2>
+        <p class="muted" style="margin-bottom:var(--sp-4)">
+          所有資料只存在呢部裝置。換機或者清快取之前，記得先匯出。
+        </p>
+        <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap">
+          <button class="btn btn-ghost" type="button" id="exportBtn">
+            <span class="icon-slot" data-icon-slot="export" aria-hidden="true"></span> 匯出 JSON
+          </button>
+          <button class="btn btn-ghost" type="button" id="importBtn">匯入 JSON</button>
+          <button class="btn btn-ghost" type="button" id="clearBtn">清除全部資料</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">關於</h2>
+        <div class="shopkeeper">
+          ${ipSlot('mascot', 96)}
+          <p class="muted">
+            Mindbite・食腦士多<br>
+            一口一件，慢慢食。<br>
+            每次只留 3 分鐘；唔追你、唔推你、唔留你。
+          </p>
+        </div>
+      </section>
+    </main>
+  `;
+
+  function syncChips() {
+    $$('[data-setting]', root).forEach(btn => {
+      const key = btn.dataset.setting;
+      btn.classList.toggle('is-active', state.settings[key] === btn.dataset.value);
+    });
+  }
+  syncChips();
+
+  root.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-setting]');
+    if (!btn) return;
+    const key = btn.dataset.setting;
+    state.settings[key] = btn.dataset.value;
+    saveState();
+    applySettings();
+    syncChips();
+  });
+
+  $('#exportBtn').addEventListener('click', () => {
+    try {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mindbite-backup-${todayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('已匯出備份');
+    } catch (e) {
+      toast('匯出失敗');
+    }
+  });
+
+  const fileInput = $('#importFile');
+  $('#importBtn').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || typeof data !== 'object' || !('version' in data)) {
+          throw new Error('格式唔啱');
+        }
+        if (!confirm('匯入會覆蓋現有資料，確定？')) return;
+        state = {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...data,
+          plan: { ...DEFAULT_STATE.plan, ...(data.plan || {}) },
+          game: { ...DEFAULT_STATE.game, ...(data.game || {}) },
+          settings: { ...DEFAULT_STATE.settings, ...(data.settings || {}) }
+        };
+        saveState();
+        applySettings();
+        toast('已匯入，重新載入…');
+        setTimeout(() => location.reload(), 600);
+      } catch (err) {
+        toast('匯入失敗：檔案格式唔啱');
+      } finally {
+        fileInput.value = '';
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  $('#clearBtn').addEventListener('click', () => {
+    if (!confirm('會刪除所有任務、排程同紀錄。真係要清？')) return;
+    if (!confirm('最後確認：清咗就救唔返（除非你有備份）。')) return;
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    saveState();
+    applySettings();
+    toast('已清除全部資料');
+    setTimeout(() => { location.hash = '#/'; location.reload(); }, 600);
+  });
+}
+
+/* ============================================================
+   快速捕捉
+   ============================================================ */
+let qcKeyHandler = null;
+
+function closeCapture() {
+  if (qcKeyHandler) {
+    document.removeEventListener('keydown', qcKeyHandler, true);
+    qcKeyHandler = null;
+  }
+  const el = $('#qcBackdrop');
+  if (el) el.remove();
+}
+
+function openCapture() {
+  if ($('#qcBackdrop')) return;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'qc-backdrop';
+  wrap.id = 'qcBackdrop';
+  wrap.innerHTML = `
+    <div class="qc card" role="dialog" aria-modal="true" aria-label="快速捕捉">
+      <p class="qc-label">有咩想買？寫低先。</p>
+      <input id="qcInput" class="input-quick" type="text"
+             placeholder="打一件事，Enter 記低…" autocomplete="off" aria-label="快速記低一件事">
+      <p class="qc-hint">Enter 記低 · Esc 取消</p>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+
+  const input = $('#qcInput', wrap);
+  input.focus();
+
+  qcKeyHandler = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeCapture();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (v) {
+        addTask(v);
+        toast('記低咗：' + v);
+        closeCapture();
+        if (document.body.dataset.page === 'todo') {
+          router();
+        }
+      } else {
+        closeCapture();
+      }
+    }
+  };
+
+  document.addEventListener('keydown', qcKeyHandler, true);
+  wrap.addEventListener('pointerdown', (e) => {
+    if (e.target === wrap) closeCapture();
+  });
+}
+
+/* 全域快捷鍵 */
+document.addEventListener('keydown', (e) => {
+  const isK = (e.key === 'k' || e.key === 'K');
+  if ((e.metaKey || e.ctrlKey) && isK) {
+    e.preventDefault();
+    openCapture();
+  }
+});
+
+/* ============================================================
+   路由
+   ============================================================ */
+const ROUTES = {
+  '': renderZen,
+  'zen': renderZen,
+  'guide': renderGuide,
+  'todo': renderTodo,
+  'plan': renderPlan,
+  'game': renderGame,
+  'me': renderMe
+};
+
+function router() {
+  const raw = location.hash.replace(/^#\/?/, '').split('?')[0];
+  const fn = ROUTES[raw] || renderZen;
+
+  if (activeGameCleanup) {
+    activeGameCleanup();
+    activeGameCleanup = null;
+  }
+  closeNowMode();
+  closeCapture();
+
+  const app = $('#app');
+  app.innerHTML = '';
+  document.body.dataset.page = raw || 'zen';
+
+  fn(app);
+  mountAll(app);
+
+  if (document.body.dataset.page === 'zen') {
+    scene.start();
+  } else {
+    scene.stop();
+  }
+
+  window.scrollTo(0, 0);
+}
+
+/* 啟動 */
+applySettings();
+window.addEventListener('hashchange', router);
+router();
+
+/* 首次提示（localStorage 不可用時） */
+try {
+  localStorage.setItem('__mindbite_test__', '1');
+  localStorage.removeItem('__mindbite_test__');
+} catch (e) {
+  toast('呢個瀏覽器唔俾儲存資料（可能係無痕模式），功能會受限。');
+}
+</script>
+</body>
+</html>
