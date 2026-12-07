@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#7FB6C0">
 <style>
 /* ============================================================
-   tokens.css
+   tokens.css — 設計變數與日夜間故事書調色盤
    ============================================================ */
 :root{
-  --c-bg:#E8F1F2; --c-bg-deep:#D6E8EA; --c-surface:#F7FBFB;
+  --c-bg:#E8F1F2; --c-bg-deep:#CFE5E8; --c-surface:#F7FBFB;
   --c-primary:#7FB6C0; --c-primary-dk:#4F8C99; --c-primary-lt:#C3E0E4;
   --c-accent:#F0A79C; --c-accent-2:#F4D6A6;
   --c-wood:#C9A87C; --c-wood-lt:#E6D3B8; --c-paper:#FBF4E8;
@@ -34,9 +34,9 @@
 }
 
 [data-theme="dark"]{
-  --c-bg:#10262A; --c-bg-deep:#0B1D20; --c-surface:#17343A;
+  --c-bg:#10262A; --c-bg-deep:#09181B; --c-surface:#17343A;
   --c-primary:#6FA8B3; --c-primary-dk:#8FC5CE; --c-primary-lt:#2B4C52;
-  --c-accent:#D98D82; --c-accent-2:#8A6F4E;
+  --c-accent:#D98D82; --c-accent-2:#E8C48E;
   --c-wood:#8A6F4E; --c-wood-lt:#4A3B2A; --c-paper:#22383D;
   --c-ink:#D8ECEE; --c-ink-2:#9DBBC0; --c-line:#2B4C52;
   --c-warn:#E0A181; --c-ok:#8FC0A0;
@@ -46,9 +46,9 @@
 }
 @media (prefers-color-scheme: dark){
   [data-theme="auto"]{
-    --c-bg:#10262A; --c-bg-deep:#0B1D20; --c-surface:#17343A;
+    --c-bg:#10262A; --c-bg-deep:#09181B; --c-surface:#17343A;
     --c-primary:#6FA8B3; --c-primary-dk:#8FC5CE; --c-primary-lt:#2B4C52;
-    --c-accent:#D98D82; --c-accent-2:#8A6F4E;
+    --c-accent:#D98D82; --c-accent-2:#E8C48E;
     --c-wood:#8A6F4E; --c-wood-lt:#4A3B2A; --c-paper:#22383D;
     --c-ink:#D8ECEE; --c-ink-2:#9DBBC0; --c-line:#2B4C52;
     --c-warn:#E0A181; --c-ok:#8FC0A0;
@@ -58,12 +58,12 @@
   }
 }
 
-/* 字級 */
+/* 字級設定 */
 html{ font-size:100%; }
 html[data-font="large"]{ font-size:110%; }
 
 /* ============================================================
-   base.css
+   base.css — 基礎重置與全頁漸層背景
    ============================================================ */
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; padding:0; }
@@ -98,7 +98,7 @@ input,select,textarea{ font:inherit; color:inherit; }
 .muted{ color:var(--c-ink-2); font-size:var(--fs-s); }
 
 /* ============================================================
-   components.css
+   components.css — 按鈕、卡片、輸入框與 IP 插槽
    ============================================================ */
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
@@ -114,8 +114,10 @@ input,select,textarea{ font:inherit; color:inherit; }
 }
 .btn-primary:hover{ background:var(--c-primary); }
 .btn-ghost{
-  background:transparent; color:var(--c-primary-dk);
-  box-shadow:inset 0 0 0 1px var(--c-line);
+  background:color-mix(in srgb, var(--c-surface) 78%, transparent);
+  color:var(--c-primary-dk);
+  box-shadow:inset 0 0 0 1px var(--c-line), var(--sh-1);
+  backdrop-filter:blur(6px);
 }
 .btn-ghost:hover{ background:var(--c-primary-lt); }
 [data-theme="dark"] .btn-primary{ color:#0B1D20; }
@@ -163,7 +165,7 @@ input,select,textarea{ font:inherit; color:inherit; }
 }
 [data-theme="dark"] .chip.is-active{ color:#0B1D20; }
 
-/* Icon 插槽：尺寸鎖死，換圖不跑版 */
+/* Icon 插槽：固定尺寸避免替換圖示時跑版 */
 .icon-slot{
   display:inline-grid; place-items:center;
   width:24px; height:24px; flex:0 0 auto;
@@ -171,46 +173,72 @@ input,select,textarea{ font:inherit; color:inherit; }
 .icon-slot > svg,
 .icon-slot > img{ width:100%; height:100%; object-fit:contain; display:block; }
 
-/* IP 插槽 */
+/* 故事書陪伴 IP 插槽 */
 .ip-slot{
   width:var(--ip-size, 96px);
   aspect-ratio:1 / 1;
   display:grid; place-items:center;
   flex:0 0 auto;
-}
-.ip-placeholder{
-  width:100%; height:100%;
-  border-radius:50% 50% 46% 46% / 52% 52% 48% 48%;
-  background:radial-gradient(circle at 35% 30%, var(--c-primary-lt), var(--c-primary) 70%);
   position:relative;
-  animation:ip-breathe 4s ease-in-out infinite;
 }
-.ip-placeholder::before,
-.ip-placeholder::after{
-  content:''; position:absolute; top:42%;
-  width:8%; height:8%; border-radius:50%;
-  background:var(--c-ink);
+.ip-companion{
+  width:100%;
+  height:100%;
+  display:block;
+  filter:drop-shadow(0 6px 14px rgba(36,68,74,.14));
+  animation:ip-float 4.6s ease-in-out infinite;
+  transform-origin:50% 80%;
 }
-.ip-placeholder::before{ left:32%; }
-.ip-placeholder::after{ right:32%; }
-@keyframes ip-breathe{
-  0%,100%{ transform:scale(1); }
-  50%{ transform:scale(1.03); }
+.ip-ear-left{
+  transform-origin:34% 26%;
+  animation:ip-ear-wiggle 5.5s ease-in-out infinite;
+}
+.ip-ear-right{
+  transform-origin:66% 26%;
+  animation:ip-ear-wiggle 5.5s ease-in-out .9s infinite;
+}
+.ip-eye-lid{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:ip-blink 6.5s ease-in-out infinite;
+}
+.ip-fin-tail{
+  transform-box:fill-box;
+  transform-origin:right center;
+  animation:ip-tail-sway 2.8s ease-in-out infinite;
 }
 
-/* 招牌 */
+@keyframes ip-float{
+  0%,100%{ transform:translateY(0px) rotate(0deg); }
+  50%{ transform:translateY(-4px) rotate(1.2deg); }
+}
+@keyframes ip-ear-wiggle{
+  0%,82%,100%{ transform:rotate(0deg); }
+  88%{ transform:rotate(-5deg); }
+  94%{ transform:rotate(3deg); }
+}
+@keyframes ip-blink{
+  0%,92%,100%{ transform:scaleY(1); }
+  95%{ transform:scaleY(0.12); }
+}
+@keyframes ip-tail-sway{
+  0%,100%{ transform:rotate(-6deg); }
+  50%{ transform:rotate(7deg); }
+}
+
+/* 士多木牌招牌 */
 .signboard{
   display:inline-flex; flex-direction:column; align-items:center; gap:2px;
   padding:var(--sp-3) var(--sp-5);
   background:var(--c-paper);
   border-radius:var(--r-m);
-  box-shadow:var(--sh-1), inset 0 0 0 1px var(--c-wood-lt);
+  box-shadow:var(--sh-2), inset 0 0 0 1px var(--c-wood-lt);
   font-weight:500;
 }
 .sign-cn{ font-size:var(--fs-xl); letter-spacing:.08em; line-height:1.3; }
 .sign-en{ font-size:var(--fs-xs); letter-spacing:.22em; color:var(--c-ink-2); }
 
-/* Topbar */
+/* 頂部導覽列 */
 .topbar{
   display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3);
   flex-wrap:wrap;
@@ -229,7 +257,7 @@ input,select,textarea{ font:inherit; color:inherit; }
 .navlink:hover{ background:var(--c-primary-lt); }
 .navlink.is-active{ color:var(--c-primary-dk); background:var(--c-primary-lt); font-weight:500; }
 
-/* 頁面容器 */
+/* 內頁容器 */
 .wrap{
   max-width:760px; margin:0 auto;
   padding:var(--sp-3) var(--sp-4) var(--sp-7);
@@ -237,7 +265,7 @@ input,select,textarea{ font:inherit; color:inherit; }
 .page-title{ font-size:var(--fs-xl); font-weight:600; letter-spacing:.04em; }
 .page-sub{ color:var(--c-ink-2); font-size:var(--fs-s); margin-bottom:var(--sp-5); }
 
-/* Toast */
+/* 浮動提示訊息 */
 #toast{
   position:fixed; left:50%; bottom:32px; transform:translate(-50%, 12px);
   background:var(--c-ink); color:var(--c-bg);
@@ -250,7 +278,7 @@ input,select,textarea{ font:inherit; color:inherit; }
 #toast.show{ opacity:1; transform:translate(-50%, 0); }
 
 /* ============================================================
-   治癒頁
+   治癒頁（#/: Storybook Pond）
    ============================================================ */
 #scene{
   position:fixed; inset:0; width:100%; height:100%;
@@ -267,17 +295,22 @@ body[data-page="zen"] #scene{ opacity:1; }
   touch-action:none;
   display:flex; flex-direction:column; align-items:center;
 }
-.zen-top{ padding-top:clamp(24px, 8vh, 72px); }
+.zen-top{
+  padding-top:clamp(24px, 7vh, 68px);
+  pointer-events:none;
+}
 .zen-line{
-  margin-top:var(--sp-4);
+  margin-top:var(--sp-3);
   font-size:var(--fs-s);
   color:var(--c-ink-2);
   letter-spacing:.06em;
   text-align:center;
   padding:0 var(--sp-5);
+  pointer-events:none;
+  text-shadow:0 1px 10px color-mix(in srgb, var(--c-bg) 85%, transparent);
 }
 .zen-entry{
-  position:fixed; left:50%; bottom:clamp(24px, 8vh, 64px);
+  position:fixed; left:50%; bottom:clamp(28px, 8vh, 68px);
   transform:translateX(-50%);
   display:flex; gap:var(--sp-2); flex-wrap:wrap; justify-content:center;
   padding:0 var(--sp-4);
@@ -287,19 +320,21 @@ body[data-page="zen"] #scene{ opacity:1; }
 .zen-entry.show,
 .zen-entry:focus-within{ opacity:1; pointer-events:auto; }
 .zen-ip{
-  position:fixed; right:clamp(16px, 4vw, 40px); bottom:clamp(16px, 4vh, 40px);
-  opacity:.9;
+  position:fixed; right:clamp(14px, 4vw, 38px); bottom:clamp(14px, 4vh, 36px);
+  opacity:.95;
+  cursor:pointer;
 }
 .zen-bulb{
-  position:fixed; right:clamp(16px, 4vw, 40px); top:clamp(16px, 4vh, 40px);
-  width:10px; height:10px; border-radius:50%;
+  position:fixed; right:clamp(18px, 4vw, 42px); top:clamp(18px, 4vh, 42px);
+  width:11px; height:11px; border-radius:50%;
   background:var(--c-accent-2);
-  box-shadow:0 0 12px 2px rgba(244,214,166,.55);
+  box-shadow:0 0 14px 3px rgba(244,214,166,.65);
   animation:bulb-breathe 8s ease-in-out infinite;
+  pointer-events:none;
 }
 @keyframes bulb-breathe{
-  0%,100%{ opacity:.55; }
-  50%{ opacity:.67; }
+  0%,100%{ opacity:.58; transform:scale(1); }
+  50%{ opacity:.82; transform:scale(1.08); }
 }
 
 /* ============================================================
@@ -466,7 +501,7 @@ body[data-page="zen"] #scene{ opacity:1; }
 }
 
 /* ============================================================
-   小遊戲
+   小遊戲（舒爾特方格）
    ============================================================ */
 .game-head{
   display:flex; justify-content:space-between; gap:var(--sp-3);
@@ -517,7 +552,7 @@ body[data-page="zen"] #scene{ opacity:1; }
 .reality .actions{ display:flex; gap:var(--sp-2); justify-content:center; flex-wrap:wrap; }
 
 /* ============================================================
-   收銀處（設定）
+   收銀處（設定／統計／備份）
    ============================================================ */
 .setting-row{
   display:flex; align-items:center; justify-content:space-between;
@@ -590,7 +625,7 @@ body[data-page="zen"] #scene{ opacity:1; }
 @keyframes fade-up{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
 
 /* ============================================================
-   動態減弱
+   動態減弱支援
    ============================================================ */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
@@ -614,7 +649,7 @@ html[data-motion="still"] *::after{
 
 <script type="module">
 /* ============================================================
-   utils
+   utils — 通用工具函式
    ============================================================ */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -624,6 +659,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({
 }[c]));
 const pad2 = (n) => String(n).padStart(2, '0');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
 const todayKey = (d = new Date()) => {
   const dt = d instanceof Date ? d : new Date(d);
   return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
@@ -648,7 +684,7 @@ function toast(msg) {
 }
 
 /* ============================================================
-   store
+   store — 本機儲存狀態管理（mindbite.v1）
    ============================================================ */
 const STORAGE_KEY = 'mindbite.v1';
 
@@ -694,12 +730,19 @@ function saveState() {
   }
 }
 
+function isDarkEffective() {
+  if (state.settings.theme === 'dark') return true;
+  if (state.settings.theme === 'light') return false;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
 function applySettings() {
   const root = document.documentElement;
   root.dataset.theme = state.settings.theme;
   root.dataset.motion = state.settings.motion;
   root.dataset.font = state.settings.fontScale;
   scene.setMotion(state.settings.motion);
+  scene.setDark(isDarkEffective());
 }
 
 /* ============================================================
@@ -765,15 +808,85 @@ function fallbackNode(key) {
 }
 
 /* ============================================================
-   IP 插槽機制
+   故事書陪伴 IP 插槽機制（小水獺／水池精靈「阿波」）
    ============================================================ */
 const IP_ASSETS = {
-  mascot: { src: null, alt: '食腦士多店主' }
+  mascot: { src: null, alt: '食腦士多水池精靈阿波' }
 };
+
+function mascotStorybookSvg() {
+  return `<svg class="ip-companion" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <!-- 水池光環底座 -->
+    <ellipse cx="60" cy="104" rx="34" ry="8" fill="rgba(127,182,192,0.28)"/>
+
+    <!-- 小水獺尾巴／鰭擺 -->
+    <g class="ip-fin-tail">
+      <path d="M84 79 C101 76, 108 86, 100 94 C94 99, 84 93, 81 86 Z"
+            fill="#C9A87C" stroke="#24444A" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M87 85 C93 85, 96 88, 95 91" fill="none" stroke="#8A6F4E" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- 左耳 -->
+    <g class="ip-ear-left">
+      <ellipse cx="36" cy="31" rx="11" ry="13" transform="rotate(-16 36 31)"
+               fill="#C9A87C" stroke="#24444A" stroke-width="2.2"/>
+      <ellipse cx="37" cy="32" rx="6" ry="7.5" transform="rotate(-16 37 32)"
+               fill="#F0A79C" opacity="0.75"/>
+    </g>
+
+    <!-- 右耳 -->
+    <g class="ip-ear-right">
+      <ellipse cx="84" cy="31" rx="11" ry="13" transform="rotate(16 84 31)"
+               fill="#C9A87C" stroke="#24444A" stroke-width="2.2"/>
+      <ellipse cx="83" cy="32" rx="6" ry="7.5" transform="rotate(16 83 32)"
+               fill="#F0A79C" opacity="0.75"/>
+    </g>
+
+    <!-- 圓潤身軀與小圍兜 -->
+    <path d="M33 74 C33 56, 44 48, 60 48 C76 48, 87 56, 87 74 C87 90, 76 98, 60 98 C44 98, 33 90, 33 74 Z"
+          fill="#D9BC92" stroke="#24444A" stroke-width="2.2"/>
+    <!-- 士多薄荷領巾 -->
+    <path d="M43 68 Q60 77 77 68 L74 79 Q60 85 46 79 Z"
+          fill="#7FB6C0" stroke="#24444A" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="60" cy="76" r="3.2" fill="#F4D6A6" stroke="#24444A" stroke-width="1.6"/>
+
+    <!-- 圓圓頭部 -->
+    <path d="M30 50 C30 29, 43 20, 60 20 C77 20, 90 29, 90 50 C90 66, 77 73, 60 73 C43 73, 30 66, 30 50 Z"
+          fill="#E5CBA4" stroke="#24444A" stroke-width="2.2"/>
+
+    <!-- 頭頂小水草芽 -->
+    <path d="M60 20 C59 13, 54 10, 50 12 C54 15, 57 17, 59 20 Z"
+          fill="#7FA98B" stroke="#24444A" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M60 20 C62 13, 67 11, 70 13 C66 16, 63 18, 61 20 Z"
+          fill="#7FA98B" stroke="#24444A" stroke-width="1.6" stroke-linejoin="round"/>
+
+    <!-- 腮紅 -->
+    <ellipse cx="41" cy="54" rx="6.5" ry="4" fill="#F0A79C" opacity="0.65"/>
+    <ellipse cx="79" cy="54" rx="6.5" ry="4" fill="#F0A79C" opacity="0.65"/>
+
+    <!-- 眼睛（含眨眼動畫） -->
+    <g class="ip-eye-lid">
+      <circle cx="47" cy="46" r="4.2" fill="#24444A"/>
+      <circle cx="45.6" cy="44.4" r="1.5" fill="#FFFFFF"/>
+      <circle cx="73" cy="46" r="4.2" fill="#24444A"/>
+      <circle cx="71.6" cy="44.4" r="1.5" fill="#FFFFFF"/>
+    </g>
+
+    <!-- 鼻子與溫柔微笑 -->
+    <ellipse cx="60" cy="51.5" rx="4.2" ry="3" fill="#24444A"/>
+    <path d="M54.5 56.5 Q60 61.5 65.5 56.5" fill="none" stroke="#24444A" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- 小手爪 -->
+    <ellipse cx="38" cy="76" rx="6" ry="4.5" transform="rotate(-18 38 76)"
+             fill="#E5CBA4" stroke="#24444A" stroke-width="2"/>
+    <ellipse cx="82" cy="76" rx="6" ry="4.5" transform="rotate(18 82 76)"
+             fill="#E5CBA4" stroke="#24444A" stroke-width="2"/>
+  </svg>`;
+}
 
 function ipSlot(name, size = 96) {
   return `<div class="ip-slot" style="--ip-size:${size}px" data-ip="${name}">
-    <div class="ip-placeholder" aria-hidden="true"></div>
+    ${mascotStorybookSvg()}
   </div>`;
 }
 
@@ -795,7 +908,7 @@ function mountAll(root = document) {
 }
 
 /* ============================================================
-   場景：水波、小魚、水草、氣泡（Canvas）
+   Storybook Pond 場景：陽光光束、水波、小魚、水草、氣泡與互動漣漪
    ============================================================ */
 const scene = (function () {
   const canvas = document.getElementById('scene');
@@ -803,13 +916,57 @@ const scene = (function () {
 
   let W = 0, H = 0, DPR = 1;
   let running = false, rafId = 0, lastTs = 0, tSec = 0;
-  let fishes = [], bubbles = [], grasses = [];
+  let fishes = [], bubbles = [], grasses = [], pebbles = [], ripples = [], lightShafts = [];
   let motionMode = 'normal';
+  let darkMode = false;
+  let attractTarget = null; // { x, y, until }
+
+  const PALETTE_LIGHT = {
+    skyTop: 'rgba(232,241,242,0.0)',
+    pondTop: 'rgba(195,224,228,0.22)',
+    pondDeep: 'rgba(143,194,204,0.34)',
+    shaft: '255,252,240',
+    wave1: '127,182,192',
+    wave2: '104,166,178',
+    wave3: '156,204,212',
+    grass1: 'rgba(116,162,146,0.52)',
+    grass2: 'rgba(142,182,164,0.42)',
+    pebbleA: 'rgba(201,168,124,0.52)',
+    pebbleB: 'rgba(154,186,188,0.52)',
+    pebbleC: 'rgba(236,184,168,0.48)',
+    fishBody: ['240,167,156', '244,214,166', '234,152,144', '145,196,204'],
+    fishEye: 'rgba(36,68,74,0.82)',
+    bubble: 'rgba(255,255,255,0.62)',
+    ripple: '127,182,192'
+  };
+
+  const PALETTE_DARK = {
+    skyTop: 'rgba(16,38,42,0.0)',
+    pondTop: 'rgba(27,64,72,0.28)',
+    pondDeep: 'rgba(13,36,42,0.48)',
+    shaft: '232,212,172',
+    wave1: '111,168,179',
+    wave2: '143,197,206',
+    wave3: '82,138,150',
+    grass1: 'rgba(84,132,122,0.55)',
+    grass2: 'rgba(108,158,144,0.42)',
+    pebbleA: 'rgba(122,100,74,0.58)',
+    pebbleB: 'rgba(54,94,102,0.62)',
+    pebbleC: 'rgba(168,112,104,0.50)',
+    fishBody: ['217,141,130', '232,196,142', '198,132,126', '132,188,198'],
+    fishEye: 'rgba(216,236,238,0.88)',
+    bubble: 'rgba(216,236,238,0.36)',
+    ripple: '143,197,206'
+  };
+
+  function pal() {
+    return darkMode ? PALETTE_DARK : PALETTE_LIGHT;
+  }
 
   const WAVES = [
-    { y: 0.58, amp: 5, len: 320, speed: 0.12, alpha: 0.30, color: '127,182,192' },
-    { y: 0.66, amp: 7, len: 260, speed: 0.18, alpha: 0.24, color: '127,182,192' },
-    { y: 0.74, amp: 9, len: 220, speed: 0.24, alpha: 0.18, color: '163,200,206' }
+    { y: 0.50, amp: 5, len: 340, speed: 0.14, alpha: 0.34, band: true },
+    { y: 0.60, amp: 7, len: 270, speed: 0.20, alpha: 0.28, band: false },
+    { y: 0.71, amp: 8.5, len: 220, speed: 0.26, alpha: 0.22, band: false }
   ];
 
   function resize() {
@@ -829,41 +986,73 @@ const scene = (function () {
   function build() {
     const d = density();
 
+    // 陽光光束
+    lightShafts = [
+      { x: W * 0.18, topW: W * 0.08, botW: W * 0.22, alpha: 0.055, phase: 0.2 },
+      { x: W * 0.48, topW: W * 0.10, botW: W * 0.26, alpha: 0.065, phase: 1.7 },
+      { x: W * 0.76, topW: W * 0.07, botW: W * 0.19, alpha: 0.045, phase: 3.1 }
+    ];
+
+    // 故事書小魚
     fishes = [];
-    const fishCount = Math.max(2, Math.round((W < 640 ? 3 : 4) * d));
+    const fishCount = Math.max(3, Math.round((W < 640 ? 4 : 6) * d));
     for (let i = 0; i < fishCount; i++) {
-      fishes.push(makeFish());
+      fishes.push(makeFish(i));
     }
 
+    // 氣泡
     bubbles = [];
-    const bubbleCount = Math.round(10 * d);
+    const bubbleCount = Math.round(14 * d);
     for (let i = 0; i < bubbleCount; i++) {
       bubbles.push(makeBubble(true));
     }
 
+    // 水草（遠近兩層）
     grasses = [];
-    const grassCount = Math.round((W < 640 ? 5 : 8) * d);
+    const grassCount = Math.round((W < 640 ? 7 : 11) * d);
     for (let i = 0; i < grassCount; i++) {
+      const layer = i % 2;
       grasses.push({
-        x: (i + 0.5) * (W / grassCount) + (Math.random() - 0.5) * 24,
-        h: 30 + Math.random() * 60,
-        w: 8 + Math.random() * 8,
-        offset: Math.random() * Math.PI * 2
+        x: (i + 0.5) * (W / grassCount) + (Math.random() - 0.5) * 26,
+        h: (layer === 0 ? 52 : 34) + Math.random() * 44,
+        w: (layer === 0 ? 10 : 7) + Math.random() * 6,
+        offset: Math.random() * Math.PI * 2,
+        layer
+      });
+    }
+
+    // 池底鵝卵石
+    pebbles = [];
+    const pebbleCount = Math.max(6, Math.round(W / 95));
+    const styles = ['pebbleA', 'pebbleB', 'pebbleC'];
+    for (let i = 0; i < pebbleCount; i++) {
+      pebbles.push({
+        x: (i + 0.35 + Math.random() * 0.35) * (W / pebbleCount),
+        y: H - (6 + Math.random() * 14),
+        rx: 10 + Math.random() * 16,
+        ry: 5 + Math.random() * 6,
+        rot: (Math.random() - 0.5) * 0.25,
+        styleKey: styles[i % styles.length]
       });
     }
   }
 
-  function makeFish() {
-    const dir = Math.random() < 0.5 ? 1 : -1;
+  function makeFish(idx = 0) {
+    const dir = idx % 2 === 0 ? 1 : -1;
+    const p = pal();
     return {
       x: Math.random() * W,
-      y: H * (0.60 + Math.random() * 0.24),
-      size: 8 + Math.random() * 10,
-      speed: W / ((12 + Math.random() * 18) * 1000),
+      y: H * (0.54 + Math.random() * 0.28),
+      vx: 0,
+      vy: 0,
+      size: 9 + Math.random() * 9,
+      baseSpeed: (24 + Math.random() * 22),
       dir,
       phase: Math.random() * Math.PI * 2,
-      wag: 2 + Math.random() * 1.6,
-      depth: 0.35 + Math.random() * 0.5,
+      wag: 2.4 + Math.random() * 1.4,
+      depth: 0.45 + Math.random() * 0.48,
+      colorRgb: p.fishBody[idx % p.fishBody.length],
+      glideTimer: 0,
       wait: 0
     };
   }
@@ -871,38 +1060,139 @@ const scene = (function () {
   function makeBubble(atBottom) {
     return {
       x: Math.random() * W,
-      y: atBottom ? H * (0.6 + Math.random() * 0.4) : H + 8,
-      r: 1.2 + Math.random() * 2.6,
-      vy: 6 + Math.random() * 14,
-      alpha: 0.12 + Math.random() * 0.22
+      y: atBottom ? H * (0.52 + Math.random() * 0.46) : H + 8,
+      r: 1.4 + Math.random() * 2.8,
+      vy: 8 + Math.random() * 14,
+      alpha: 0.5 + Math.random() * 0.45
     };
   }
 
+  function addRipple(x, y, strength = 1) {
+    if (motionMode === 'still' || prefersReducedMotion()) return;
+    if (ripples.length > 14) ripples.shift();
+    ripples.push({
+      x,
+      y,
+      r: 4 * strength,
+      maxR: (72 + Math.random() * 48) * strength,
+      alpha: 0.52 * Math.min(1.2, strength),
+      speed: (52 + Math.random() * 20) * (motionMode === 'gentle' ? 0.65 : 1)
+    });
+  }
+
+  function attractFish(x, y) {
+    if (motionMode === 'still' || prefersReducedMotion()) return;
+    attractTarget = { x, y, until: tSec + 3.2 };
+  }
+
   function step(dt) {
+    // 漣漪擴散
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += rp.speed * dt;
+      const progress = rp.r / rp.maxR;
+      rp.alpha = Math.max(0, (1 - progress) * 0.45);
+      if (rp.r >= rp.maxR) ripples.splice(i, 1);
+    }
+
+    if (attractTarget && tSec > attractTarget.until) {
+      attractTarget = null;
+    }
+
+    // 小魚游動與輕微好奇靠近
     for (const f of fishes) {
       if (f.wait > 0) {
         f.wait -= dt;
         if (f.wait <= 0) {
-          f.x = f.dir > 0 ? -f.size * 2 : W + f.size * 2;
-          f.y = H * (0.60 + Math.random() * 0.24);
+          f.dir = Math.random() < 0.5 ? 1 : -1;
+          f.x = f.dir > 0 ? -f.size * 2.2 : W + f.size * 2.2;
+          f.y = H * (0.54 + Math.random() * 0.28);
         }
         continue;
       }
-      f.x += f.speed * dt * f.dir;
-      f.phase += dt * f.wag;
-      if ((f.dir > 0 && f.x > W + f.size * 2) || (f.dir < 0 && f.x < -f.size * 2)) {
-        f.wait = 2 + Math.random() * 6;
+
+      if (f.glideTimer > 0) {
+        f.glideTimer -= dt;
+        f.phase += dt * (f.wag * 0.45);
+      } else {
+        f.phase += dt * f.wag;
+        if (Math.random() < dt * 0.16) f.glideTimer = 0.6 + Math.random() * 0.8;
+      }
+
+      let targetVx = f.baseSpeed * f.dir * (f.glideTimer > 0 ? 0.55 : 1);
+      let targetVy = Math.sin(tSec * 0.9 + f.phase * 0.35) * 6.5;
+
+      if (attractTarget && motionMode === 'normal') {
+        const dx = attractTarget.x - f.x;
+        const dy = attractTarget.y - f.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 28 && dist < Math.max(W, H) * 0.55) {
+          targetVx += (dx / dist) * 26;
+          targetVy += (dy / dist) * 18;
+          if (Math.abs(targetVx) > 4) f.dir = targetVx >= 0 ? 1 : -1;
+        }
+      }
+
+      f.vx += (targetVx - f.vx) * Math.min(1, dt * 2.2);
+      f.vy += (targetVy - f.vy) * Math.min(1, dt * 2.2);
+
+      f.x += f.vx * dt;
+      f.y = clamp(f.y + f.vy * dt, H * 0.52, H * 0.86);
+
+      if ((f.dir > 0 && f.x > W + f.size * 2.5) || (f.dir < 0 && f.x < -f.size * 2.5)) {
+        f.wait = 1.5 + Math.random() * 4.5;
       }
     }
 
+    // 氣泡上升
     for (const b of bubbles) {
       b.y -= b.vy * dt;
-      b.x += Math.sin((b.y + b.r * 40) * 0.02) * 4 * dt;
-      if (b.y < -10) Object.assign(b, makeBubble(false));
+      b.x += Math.sin((b.y + b.r * 36) * 0.025) * 6 * dt;
+      if (b.y < H * 0.46) Object.assign(b, makeBubble(false));
     }
   }
 
-  function drawWave(wave, t) {
+  function drawPondBed(p) {
+    const grad = ctx.createLinearGradient(0, H * 0.48, 0, H);
+    grad.addColorStop(0, p.pondTop);
+    grad.addColorStop(1, p.pondDeep);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, H * 0.48, W, H * 0.52);
+
+    // 池底鵝卵石
+    for (const pb of pebbles) {
+      ctx.save();
+      ctx.translate(pb.x, pb.y);
+      ctx.rotate(pb.rot);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, pb.rx, pb.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = p[pb.styleKey];
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawLightShafts(p, t) {
+    for (const s of lightShafts) {
+      const sway = Math.sin(t * 0.35 + s.phase) * 18;
+      const pulse = 0.78 + Math.sin(t * 0.5 + s.phase) * 0.22;
+      const grad = ctx.createLinearGradient(s.x, H * 0.46, s.x + sway, H * 0.92);
+      grad.addColorStop(0, `rgba(${p.shaft},${s.alpha * pulse})`);
+      grad.addColorStop(1, `rgba(${p.shaft},0)`);
+
+      ctx.beginPath();
+      ctx.moveTo(s.x - s.topW * 0.5, H * 0.46);
+      ctx.lineTo(s.x + s.topW * 0.5, H * 0.46);
+      ctx.lineTo(s.x + sway + s.botW * 0.5, H * 0.95);
+      ctx.lineTo(s.x + sway - s.botW * 0.5, H * 0.95);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+  }
+
+  function drawWave(wave, t, idx, p) {
+    const rgb = idx === 0 ? p.wave1 : idx === 1 ? p.wave2 : p.wave3;
     ctx.beginPath();
     for (let x = 0; x <= W; x += 6) {
       const y = H * wave.y
@@ -910,79 +1200,155 @@ const scene = (function () {
         + Math.sin((x / (wave.len * 0.47)) - t * wave.speed * 0.6) * wave.amp * 0.35;
       x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = `rgba(${wave.color},${wave.alpha})`;
-    ctx.lineWidth = 2;
+
+    if (wave.band) {
+      ctx.save();
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${rgb},${wave.alpha * 0.22})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = `rgba(${rgb},${wave.alpha})`;
+    ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     ctx.stroke();
   }
 
-  function drawFish(x, y, size, dir, phase, depth) {
-    const tail = Math.sin(phase) * 0.35;
+  function drawFish(f, p) {
+    const tail = Math.sin(f.phase) * 0.38;
+    const dorsal = Math.sin(f.phase * 0.7) * 0.14;
+    const pitch = clamp(f.vy * 0.008, -0.18, 0.18);
+
     ctx.save();
-    ctx.globalAlpha = clamp(depth, 0.2, 0.95);
-    ctx.translate(x, y);
-    ctx.scale(dir, 1);
-    ctx.rotate(Math.sin(phase * 0.6) * 0.06);
+    ctx.globalAlpha = clamp(f.depth, 0.25, 0.96);
+    ctx.translate(f.x, f.y);
+    ctx.scale(f.dir, 1);
+    ctx.rotate(pitch);
 
+    // 尾巴
     ctx.beginPath();
-    ctx.ellipse(0, 0, size, size * 0.55, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(240,167,156,.85)';
+    ctx.moveTo(-f.size * 0.82, 0);
+    ctx.quadraticCurveTo(-f.size * 1.25, -f.size * 0.2, -f.size * 1.55, -f.size * 0.44 + tail * f.size * 0.45);
+    ctx.quadraticCurveTo(-f.size * 1.32, 0, -f.size * 1.55, f.size * 0.44 + tail * f.size * 0.45);
+    ctx.quadraticCurveTo(-f.size * 1.25, f.size * 0.2, -f.size * 0.82, 0);
+    ctx.fillStyle = `rgba(${f.colorRgb},0.88)`;
     ctx.fill();
 
+    // 背鰭
     ctx.beginPath();
-    ctx.moveTo(-size * 0.85, 0);
-    ctx.lineTo(-size * 1.5, -size * 0.42 + tail * size * 0.4);
-    ctx.lineTo(-size * 1.5, size * 0.42 + tail * size * 0.4);
+    ctx.moveTo(-f.size * 0.2, -f.size * 0.46);
+    ctx.quadraticCurveTo(f.size * 0.05, -f.size * 0.92 + dorsal * f.size, f.size * 0.35, -f.size * 0.42);
     ctx.closePath();
+    ctx.fillStyle = `rgba(${f.colorRgb},0.72)`;
+    ctx.fill();
+
+    // 圓潤魚身
+    ctx.beginPath();
+    ctx.ellipse(0, 0, f.size, f.size * 0.56, 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${f.colorRgb},0.94)`;
+    ctx.fill();
+
+    // 魚肚高光
+    ctx.beginPath();
+    ctx.ellipse(f.size * 0.05, f.size * 0.22, f.size * 0.62, f.size * 0.20, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fill();
+
+    // 眼睛與眼珠高光
+    ctx.beginPath();
+    ctx.arc(f.size * 0.46, -f.size * 0.11, f.size * 0.11, 0, Math.PI * 2);
+    ctx.fillStyle = p.fishEye;
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(size * 0.45, -size * 0.12, size * 0.09, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(36,68,74,.75)';
+    ctx.arc(f.size * 0.42, -f.size * 0.16, f.size * 0.04, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.fill();
 
     ctx.restore();
   }
 
-  function drawGrass(g, t) {
-    const swing = Math.sin(t * 0.6 + g.offset) * 6 * Math.PI / 180;
+  function drawGrass(g, t, p) {
+    const swing = Math.sin(t * 0.65 + g.offset) * 7 * Math.PI / 180;
     ctx.save();
-    ctx.globalAlpha = 0.35;
     ctx.translate(g.x, H);
     ctx.rotate(swing);
     ctx.beginPath();
     ctx.moveTo(-g.w * 0.5, 0);
-    ctx.quadraticCurveTo(g.w * 0.6, -g.h * 0.55, g.w * 0.12, -g.h);
-    ctx.quadraticCurveTo(-g.w * 0.1, -g.h * 0.5, -g.w * 0.5, 0);
-    ctx.fillStyle = 'rgba(127,160,150,.7)';
+    ctx.quadraticCurveTo(g.w * 0.65, -g.h * 0.55, g.w * 0.12, -g.h);
+    ctx.quadraticCurveTo(-g.w * 0.12, -g.h * 0.5, -g.w * 0.5, 0);
+    ctx.fillStyle = g.layer === 0 ? p.grass1 : p.grass2;
     ctx.fill();
     ctx.restore();
   }
 
-  function drawBubble(b) {
+  function drawBubble(b, p) {
+    ctx.save();
+    ctx.globalAlpha = b.alpha;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${b.alpha})`;
+    ctx.fillStyle = p.bubble;
     ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRipples(p) {
+    for (const rp of ripples) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${p.ripple},${rp.alpha})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function render() {
     ctx.clearRect(0, 0, W, H);
+    const p = pal();
 
+    // 池水層次與鵝卵石
+    drawPondBed(p);
+
+    // 柔和陽光光束
+    drawLightShafts(p, tSec);
+
+    // 遠景水平線
     ctx.beginPath();
-    ctx.moveTo(0, H * 0.52);
-    ctx.bezierCurveTo(W * 0.30, H * 0.50, W * 0.70, H * 0.54, W, H * 0.51);
-    ctx.strokeStyle = 'rgba(127,182,192,.18)';
+    ctx.moveTo(0, H * 0.48);
+    ctx.bezierCurveTo(W * 0.30, H * 0.465, W * 0.70, H * 0.495, W, H * 0.475);
+    ctx.strokeStyle = `rgba(${p.wave1},0.22)`;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    for (const w of WAVES) drawWave(w, tSec);
-    for (const g of grasses) drawGrass(g, tSec);
+    // 後層水草
+    for (const g of grasses) {
+      if (g.layer === 0) drawGrass(g, tSec, p);
+    }
+
+    // 水波層
+    WAVES.forEach((w, idx) => drawWave(w, tSec, idx, p));
+
+    // 互動漣漪
+    drawRipples(p);
+
+    // 前層水草
+    for (const g of grasses) {
+      if (g.layer === 1) drawGrass(g, tSec, p);
+    }
+
+    // 小魚
     for (const f of fishes) {
       if (f.wait > 0) continue;
-      drawFish(f.x, f.y, f.size, f.dir, f.phase, f.depth);
+      drawFish(f, p);
     }
-    for (const b of bubbles) drawBubble(b);
+
+    // 氣泡
+    for (const b of bubbles) drawBubble(b, p);
   }
 
   function loop(ts) {
@@ -1036,6 +1402,17 @@ const scene = (function () {
     }
   }
 
+  function setDark(isDark) {
+    darkMode = Boolean(isDark);
+    const p = pal();
+    fishes.forEach((f, idx) => {
+      f.colorRgb = p.fishBody[idx % p.fishBody.length];
+    });
+    if (document.body.dataset.page === 'zen' && !running) {
+      render();
+    }
+  }
+
   function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -1064,7 +1441,7 @@ const scene = (function () {
     resizeTimer = setTimeout(() => { if (document.body.dataset.page === 'zen') resize(); }, 300);
   });
 
-  return { start, stop, drawStatic, setMotion, resize };
+  return { start, stop, drawStatic, setMotion, setDark, resize, addRipple, attractFish };
 })();
 
 /* ============================================================
@@ -1089,7 +1466,7 @@ function topbar(active) {
 }
 
 /* ============================================================
-   頁面：治癒（魚缸）
+   頁面：治癒（#/ Storybook Pond）
    ============================================================ */
 function renderZen(root) {
   document.body.dataset.page = 'zen';
@@ -1105,7 +1482,7 @@ function renderZen(root) {
         </h1>
       </div>
 
-      <p class="zen-line">呢度係士多後面嘅水池，坐低先。</p>
+      <p class="zen-line" id="zenLine">呢度係士多後面嘅水池，點吓水面或者坐低先。</p>
 
       <div class="zen-entry" id="zenEntry">
         <a class="btn btn-ghost" href="#/guide">入舖睇吓</a>
@@ -1113,30 +1490,62 @@ function renderZen(root) {
         <a class="btn btn-ghost" href="#/plan">排時間</a>
       </div>
 
-      <div class="zen-ip">${ipSlot('mascot', 96)}</div>
+      <button class="zen-ip" id="zenIpBtn" type="button" aria-label="同阿波打招呼或寫低一件事">
+        ${ipSlot('mascot', 104)}
+      </button>
     </div>
   `;
 
   const page = $('#zenPage');
   const entry = $('#zenEntry');
+  const line = $('#zenLine');
+  const ipBtn = $('#zenIpBtn');
   let hideTimer = 0;
+  let lastMoveRipple = 0;
+
+  const lines = [
+    '呢度係士多後面嘅水池，點吓水面或者坐低先。',
+    '水波慢慢散開，唔使急住一次做晒。',
+    '阿波喺度睇住個池，有咩想記低隨時講。'
+  ];
+  let lineIdx = 0;
 
   const showEntry = () => {
     entry.classList.add('show');
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
       if (!entry.contains(document.activeElement)) entry.classList.remove('show');
-    }, 3000);
+    }, 3200);
   };
 
-  page.addEventListener('pointermove', showEntry, { passive: true });
-  page.addEventListener('pointerdown', showEntry, { passive: true });
+  page.addEventListener('pointermove', (e) => {
+    showEntry();
+    const now = performance.now();
+    if (now - lastMoveRipple > 240) {
+      lastMoveRipple = now;
+      scene.addRipple(e.clientX, e.clientY, 0.55);
+    }
+  }, { passive: true });
+
+  page.addEventListener('pointerdown', (e) => {
+    showEntry();
+    if (!e.target.closest('a,button')) {
+      scene.addRipple(e.clientX, e.clientY, 1.05);
+      scene.attractFish(e.clientX, e.clientY);
+      lineIdx = (lineIdx + 1) % lines.length;
+      line.textContent = lines[lineIdx];
+    }
+  }, { passive: true });
+
   page.addEventListener('keydown', showEntry);
   showEntry();
 
   page.addEventListener('focusin', () => clearTimeout(hideTimer));
-  page.addEventListener('focusout', () => { hideTimer = setTimeout(() => entry.classList.remove('show'), 1500); });
+  page.addEventListener('focusout', () => {
+    hideTimer = setTimeout(() => entry.classList.remove('show'), 1500);
+  });
 
+  // 長按 600ms 或雙擊空白處 → 快速捕捉
   let pressTimer = 0;
   page.addEventListener('pointerdown', (e) => {
     if (e.target.closest('a,button')) return;
@@ -1153,6 +1562,14 @@ function renderZen(root) {
   page.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action="capture"]');
     if (btn) openCapture();
+  });
+
+  ipBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = ipBtn.getBoundingClientRect();
+    scene.addRipple(rect.left + rect.width * 0.5, rect.top + rect.height * 0.85, 1.15);
+    toast('阿波：今晚想記低邊一件小事？');
+    openCapture();
   });
 }
 
@@ -1215,7 +1632,7 @@ function renderGuide(root) {
       <section class="card">
         <h2 class="card-title">店主講兩句</h2>
         <div class="shopkeeper">
-          ${ipSlot('mascot', 160)}
+          ${ipSlot('mascot', 148)}
           <p>「我間舖細細，但你想記低嘅嘢，我都幫你擺得落。<br>
              唔急，慢慢嚟，反正你都唔會一次做完。」</p>
         </div>
@@ -1958,7 +2375,7 @@ function renderMe(root) {
 
   const bests = state.game.best || {};
   const bestText = Object.keys(bests).length
-    ? Object.entries(bests).map(([k, v]) => `${k}×${k}：${(v / 1000).toFixed(1)}s`).join(' ')
+    ? Object.entries(bests).map(([k, v]) => `${k}×${k}：${(v / 1000).toFixed(1)}s`).join('　')
     : '未玩過';
 
   root.innerHTML = `
@@ -2043,7 +2460,7 @@ function renderMe(root) {
       <section class="card">
         <h2 class="card-title">關於</h2>
         <div class="shopkeeper">
-          ${ipSlot('mascot', 96)}
+          ${ipSlot('mascot', 104)}
           <p class="muted">
             Mindbite・食腦士多<br>
             一口一件，慢慢食。<br>
@@ -2158,7 +2575,7 @@ function openCapture() {
       <p class="qc-label">有咩想買？寫低先。</p>
       <input id="qcInput" class="input-quick" type="text"
              placeholder="打一件事，Enter 記低…" autocomplete="off" aria-label="快速記低一件事">
-      <p class="qc-hint">Enter 記低 · Esc 取消</p>
+      <p class="qc-hint">Enter 記低　·　Esc 取消</p>
     </div>
   `;
   document.body.appendChild(wrap);
@@ -2201,6 +2618,16 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/* 監聽系統深淺色變化以同步水池調色盤 */
+if (window.matchMedia) {
+  const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+  mqDark.addEventListener('change', () => {
+    if (state.settings.theme === 'auto') {
+      scene.setDark(mqDark.matches);
+    }
+  });
+}
+
 /* ============================================================
    路由
    ============================================================ */
@@ -2233,6 +2660,7 @@ function router() {
   mountAll(app);
 
   if (document.body.dataset.page === 'zen') {
+    scene.setDark(isDarkEffective());
     scene.start();
   } else {
     scene.stop();
