@@ -972,7 +972,7 @@ const scene = (function () {
   let fishes = [], bubbles = [], grasses = [], pebbles = [], ripples = [], lightShafts = [];
   let motionMode = 'normal';
   let darkMode = false;
-  let attractTarget = null; // { x, y, until }
+  let scatterPulse = null; // { x, y, radius, strength, until }
 
   const PALETTE_LIGHT = {
     skyTop: 'rgba(232,241,242,0.0)',
@@ -1098,6 +1098,8 @@ const scene = (function () {
       y: H * (0.54 + Math.random() * 0.28),
       vx: 0,
       vy: 0,
+      scatterVx: 0,
+      scatterVy: 0,
       size: 9 + Math.random() * 9,
       baseSpeed: (24 + Math.random() * 22),
       dir,
@@ -1133,9 +1135,32 @@ const scene = (function () {
     });
   }
 
-  function attractFish(x, y) {
+  // 觸碰水面時讓附近小魚溫和散開，隨後慢慢回復平靜游動
+  function scatterFish(x, y, strength = 1) {
     if (motionMode === 'still' || prefersReducedMotion()) return;
-    attractTarget = { x, y, until: tSec + 3.2 };
+    const scale = motionMode === 'gentle' ? 0.55 : 1;
+    const maxRadius = Math.max(150, Math.min(W, H) * 0.42);
+    scatterPulse = { x, y, radius: maxRadius, strength: strength * scale, until: tSec + 1.25 };
+
+    for (const f of fishes) {
+      if (f.wait > 0) continue;
+      const dx = f.x - x;
+      const dy = f.y - y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < maxRadius) {
+        const falloff = 1 - dist / maxRadius;
+        const nx = dist > 0.001 ? dx / dist : (Math.random() < 0.5 ? -1 : 1);
+        const ny = dist > 0.001 ? dy / dist : (Math.random() - 0.5);
+        const impulse = (78 + falloff * 115) * strength * scale;
+        f.scatterVx += nx * impulse;
+        f.scatterVy += ny * impulse * 0.72;
+        f.glideTimer = 0;
+        f.phase += falloff * 2.4;
+        if (Math.abs(nx) > 0.25) {
+          f.dir = nx >= 0 ? 1 : -1;
+        }
+      }
+    }
   }
 
   function step(dt) {
@@ -1148,11 +1173,11 @@ const scene = (function () {
       if (rp.r >= rp.maxR) ripples.splice(i, 1);
     }
 
-    if (attractTarget && tSec > attractTarget.until) {
-      attractTarget = null;
+    if (scatterPulse && tSec > scatterPulse.until) {
+      scatterPulse = null;
     }
 
-    // 小魚游動與輕微好奇靠近
+    // 小魚散開與自然回復游動
     for (const f of fishes) {
       if (f.wait > 0) {
         f.wait -= dt;
@@ -1160,37 +1185,41 @@ const scene = (function () {
           f.dir = Math.random() < 0.5 ? 1 : -1;
           f.x = f.dir > 0 ? -f.size * 2.2 : W + f.size * 2.2;
           f.y = H * (0.54 + Math.random() * 0.28);
+          f.scatterVx = 0;
+          f.scatterVy = 0;
         }
         continue;
       }
 
+      const scatterMag = Math.hypot(f.scatterVx, f.scatterVy);
       if (f.glideTimer > 0) {
         f.glideTimer -= dt;
         f.phase += dt * (f.wag * 0.45);
       } else {
-        f.phase += dt * f.wag;
-        if (Math.random() < dt * 0.16) f.glideTimer = 0.6 + Math.random() * 0.8;
+        const dartBoost = clamp(scatterMag / 45, 0, 2.2);
+        f.phase += dt * (f.wag + dartBoost * 2.6);
+        if (scatterMag < 10 && Math.random() < dt * 0.16) f.glideTimer = 0.6 + Math.random() * 0.8;
       }
 
-      let targetVx = f.baseSpeed * f.dir * (f.glideTimer > 0 ? 0.55 : 1);
-      let targetVy = Math.sin(tSec * 0.9 + f.phase * 0.35) * 6.5;
-
-      if (attractTarget && motionMode === 'normal') {
-        const dx = attractTarget.x - f.x;
-        const dy = attractTarget.y - f.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 28 && dist < Math.max(W, H) * 0.55) {
-          targetVx += (dx / dist) * 26;
-          targetVy += (dy / dist) * 18;
-          if (Math.abs(targetVx) > 4) f.dir = targetVx >= 0 ? 1 : -1;
-        }
-      }
+      const targetVx = f.baseSpeed * f.dir * (f.glideTimer > 0 ? 0.55 : 1);
+      const targetVy = Math.sin(tSec * 0.9 + f.phase * 0.35) * 6.5;
 
       f.vx += (targetVx - f.vx) * Math.min(1, dt * 2.2);
       f.vy += (targetVy - f.vy) * Math.min(1, dt * 2.2);
 
-      f.x += f.vx * dt;
-      f.y = clamp(f.y + f.vy * dt, H * 0.52, H * 0.86);
+      // 平滑衰減散開速度，讓魚自然游回原本節奏
+      const damping = Math.exp(-dt * 2.6);
+      f.scatterVx *= damping;
+      f.scatterVy *= damping;
+
+      const totalVx = f.vx + f.scatterVx;
+      const totalVy = f.vy + f.scatterVy;
+      if (Math.hypot(f.scatterVx, f.scatterVy) > 16 && Math.abs(totalVx) > 5) {
+        f.dir = totalVx >= 0 ? 1 : -1;
+      }
+
+      f.x += totalVx * dt;
+      f.y = clamp(f.y + totalVy * dt, H * 0.52, H * 0.86);
 
       if ((f.dir > 0 && f.x > W + f.size * 2.5) || (f.dir < 0 && f.x < -f.size * 2.5)) {
         f.wait = 1.5 + Math.random() * 4.5;
@@ -1494,7 +1523,7 @@ const scene = (function () {
     resizeTimer = setTimeout(() => { if (document.body.dataset.page === 'zen') resize(); }, 300);
   });
 
-  return { start, stop, drawStatic, setMotion, setDark, resize, addRipple, attractFish };
+  return { start, stop, drawStatic, setMotion, setDark, resize, addRipple, scatterFish };
 })();
 
 /* ============================================================
@@ -1577,6 +1606,7 @@ function renderZen(root) {
     if (now - lastMoveRipple > 240) {
       lastMoveRipple = now;
       scene.addRipple(e.clientX, e.clientY, 0.55);
+      scene.scatterFish(e.clientX, e.clientY, 0.35);
     }
   }, { passive: true });
 
@@ -1586,7 +1616,10 @@ function renderZen(root) {
   let pressStartY = 0;
 
   page.addEventListener('pointerdown', (e) => {
+    showEntry();
     if (e.target.closest('a,button')) return;
+    scene.addRipple(e.clientX, e.clientY, 1.05);
+    scene.scatterFish(e.clientX, e.clientY, 1.0);
     pressStartX = e.clientX;
     pressStartY = e.clientY;
     clearTimeout(pressTimer);
@@ -1620,7 +1653,10 @@ function renderZen(root) {
   ipBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     const rect = ipBtn.getBoundingClientRect();
-    scene.addRipple(rect.left + rect.width * 0.5, rect.top + rect.height * 0.85, 1.15);
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.85;
+    scene.addRipple(cx, cy, 1.15);
+    scene.scatterFish(cx, cy, 0.75);
     toast('阿波：今晚想記低邊一件小事？');
     openCapture();
   });
