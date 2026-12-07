@@ -247,10 +247,10 @@ input,select,textarea{ font:inherit; color:inherit; }
 }
 .brand{ display:inline-flex; align-items:baseline; gap:var(--sp-2); }
 .brand-cn{ font-size:var(--fs-l); font-weight:600; letter-spacing:.08em; }
-.brand-en{ font-size:var(--fs-xs); letter-spacing:.2em; color:var(--c-ink-2); }
-.topnav{ display:flex; gap:var(--sp-1); overflow-x:auto; }
+.topnav{ display:flex; gap:var(--sp-1); overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
 .navlink{
-  padding:6px var(--sp-3); border-radius:var(--r-full);
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:36px; padding:6px var(--sp-3); border-radius:var(--r-full);
   font-size:var(--fs-s); color:var(--c-ink-2); white-space:nowrap;
   transition:background-color .2s ease, color .2s ease;
 }
@@ -260,14 +260,14 @@ input,select,textarea{ font:inherit; color:inherit; }
 /* 內頁容器 */
 .wrap{
   max-width:760px; margin:0 auto;
-  padding:var(--sp-3) var(--sp-4) var(--sp-7);
+  padding:var(--sp-3) var(--sp-4) calc(var(--sp-7) + env(safe-area-inset-bottom, 0px));
 }
 .page-title{ font-size:var(--fs-xl); font-weight:600; letter-spacing:.04em; }
 .page-sub{ color:var(--c-ink-2); font-size:var(--fs-s); margin-bottom:var(--sp-5); }
 
 /* 浮動提示訊息 */
 #toast{
-  position:fixed; left:50%; bottom:32px; transform:translate(-50%, 12px);
+  position:fixed; left:50%; bottom:calc(32px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%, 12px);
   background:var(--c-ink); color:var(--c-bg);
   padding:10px 20px; border-radius:var(--r-full);
   font-size:var(--fs-s); z-index:200;
@@ -310,7 +310,7 @@ body[data-page="zen"] #scene{ opacity:1; }
   text-shadow:0 1px 10px color-mix(in srgb, var(--c-bg) 85%, transparent);
 }
 .zen-entry{
-  position:fixed; left:50%; bottom:clamp(28px, 8vh, 68px);
+  position:fixed; left:50%; bottom:calc(clamp(28px, 8vh, 68px) + env(safe-area-inset-bottom, 0px));
   transform:translateX(-50%);
   display:flex; gap:var(--sp-2); flex-wrap:wrap; justify-content:center;
   padding:0 var(--sp-4);
@@ -320,7 +320,7 @@ body[data-page="zen"] #scene{ opacity:1; }
 .zen-entry.show,
 .zen-entry:focus-within{ opacity:1; pointer-events:auto; }
 .zen-ip{
-  position:fixed; right:clamp(14px, 4vw, 38px); bottom:clamp(14px, 4vh, 36px);
+  position:fixed; right:clamp(14px, 4vw, 38px); bottom:calc(clamp(14px, 4vh, 36px) + env(safe-area-inset-bottom, 0px));
   opacity:.95;
   cursor:pointer;
 }
@@ -1527,32 +1527,32 @@ function renderZen(root) {
     }
   }, { passive: true });
 
+  // 長按 600ms 或雙擊空白處 → 快速捕捉（移動超過 10px 則取消長按）
+  let pressTimer = 0;
+  let pressStartX = 0;
+  let pressStartY = 0;
+
   page.addEventListener('pointerdown', (e) => {
-    showEntry();
-    if (!e.target.closest('a,button')) {
-      scene.addRipple(e.clientX, e.clientY, 1.05);
-      scene.attractFish(e.clientX, e.clientY);
-      lineIdx = (lineIdx + 1) % lines.length;
-      line.textContent = lines[lineIdx];
+    if (e.target.closest('a,button')) return;
+    pressStartX = e.clientX;
+    pressStartY = e.clientY;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => openCapture(), 600);
+  });
+
+  page.addEventListener('pointermove', (e) => {
+    if (!pressTimer) return;
+    if (Math.hypot(e.clientX - pressStartX, e.clientY - pressStartY) > 10) {
+      clearTimeout(pressTimer);
+      pressTimer = 0;
     }
   }, { passive: true });
 
-  page.addEventListener('keydown', showEntry);
-  showEntry();
-
-  page.addEventListener('focusin', () => clearTimeout(hideTimer));
-  page.addEventListener('focusout', () => {
-    hideTimer = setTimeout(() => entry.classList.remove('show'), 1500);
-  });
-
-  // 長按 600ms 或雙擊空白處 → 快速捕捉
-  let pressTimer = 0;
-  page.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a,button')) return;
-    pressTimer = setTimeout(() => openCapture(), 600);
-  });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
-    page.addEventListener(ev, () => clearTimeout(pressTimer))
+    page.addEventListener(ev, () => {
+      clearTimeout(pressTimer);
+      pressTimer = 0;
+    })
   );
   page.addEventListener('dblclick', (e) => {
     if (e.target.closest('a,button')) return;
@@ -2108,6 +2108,9 @@ function openNowMode(taskId, minutes) {
     task.doneAt = Date.now();
     saveState();
     finish(done);
+    if (document.body.dataset.page === 'todo' || document.body.dataset.page === 'plan') {
+      router();
+    }
     toast('做完一件，唔錯。');
   });
 
